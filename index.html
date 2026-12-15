@@ -957,7 +957,7 @@ $("websiteOrder").onclick=async()=>{
 async function renderAdmin(){
   $("adminOrders").innerHTML='<p style="color:var(--muted);margin-top:14px">Loading orders…</p>';
   try{
-    const r=await fetch("/api/orders",{headers:{"x-admin-password":sessionStorage.getItem("wc_admin_pass")||""}});
+    const r=await fetch("/api/orders?t="+Date.now(),{cache:"no-store",headers:{"x-admin-password":sessionStorage.getItem("wc_admin_pass")||""}});
     const data=await r.json();
     if(!r.ok)throw new Error(data.error||"Could not load orders");
     const orders=data.orders||[];
@@ -980,7 +980,7 @@ document.addEventListener("keydown",e=>{
 });
 $("adminBtn").onclick=()=>{
   $("adminModal").classList.add("open");
-  const logged=sessionStorage.getItem("wc_admin")==="1";
+  const logged=sessionStorage.getItem("wc_admin")==="1"&&!!sessionStorage.getItem("wc_admin_pass");
   $("adminLogin").style.display=logged?"none":"block";
   $("adminPanel").style.display=logged?"block":"none";
   if(logged)renderAdmin();
@@ -988,7 +988,7 @@ $("adminBtn").onclick=()=>{
 $("adminLoginBtn").onclick=async()=>{
   if($("adminUser").value.trim()!=="admin"){$("adminMsg").textContent="Wrong username or password.";return}
   const pass=$("adminPass").value;
-  const r=await fetch("/api/orders",{headers:{"x-admin-password":pass}});
+  const r=await fetch("/api/orders?t="+Date.now(),{cache:"no-store",headers:{"x-admin-password":pass}});
   if(r.ok){
     sessionStorage.setItem("wc_admin","1");sessionStorage.setItem("wc_admin_pass",pass);
     $("adminLogin").style.display="none";$("adminPanel").style.display="block";renderAdmin();
