@@ -279,6 +279,16 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 .total-line b{color:var(--amber);font-size:1.25rem}
 .form-msg{color:#ffb3a7;font-weight:800;margin-top:12px;min-height:22px}
 
+
+.nav-actions{display:flex;gap:8px;align-items:center}
+.cart-badge{background:#ff4d2e;color:#fff;border-radius:999px;padding:1px 7px;font-size:.72rem;font-weight:900}
+.cart-row,.track-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line,#3a2a18);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.cart-row{cursor:default}
+.qty-btns{display:flex;gap:6px;align-items:center}
+.qty-btns button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line,#3a2a18);background:transparent;color:inherit;font-weight:900;cursor:pointer}
+.add-cart{margin-top:8px;width:100%}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1d1408;color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;z-index:99;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media(max-width:640px){.nav-actions .btn{padding:8px 10px;font-size:.78rem}header nav{display:none}}
 .track-steps{display:flex;justify-content:space-between;gap:6px;margin:16px 0}
 .track-step{flex:1;text-align:center;font-size:.72rem;color:var(--muted)}
 .track-step i{display:block;width:14px;height:14px;border-radius:50%;background:#3a2a18;margin:0 auto 6px}
@@ -408,7 +418,11 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <nav>
       <a href="#hottest">Hottest</a><a href="#menu">Menu</a><a href="#deals">Deals</a><a href="#visit">Visit</a>
     </nav>
-    <a class="btn btn-wa" href="https://wa.me/923472507845?text=Assalamualaikum%20Wake%20%26%20Crave%2C%20I%20want%20to%20order" target="_blank" rel="noopener">Order on WhatsApp</a>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" id="trackBtn" type="button">Track Order</button>
+      <button class="btn btn-ghost" id="cartBtn" type="button">Cart <span class="cart-badge" id="cartCount">0</span></button>
+      <a class="btn btn-wa" href="https://wa.me/923472507845?text=Assalamualaikum%20Wake%20%26%20Crave%2C%20I%20want%20to%20order" target="_blank" rel="noopener">Order on WhatsApp</a>
+    </div>
   </div>
 </header>
 
@@ -425,6 +439,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <div class="hero-ctas">
       <a class="btn btn-wa" href="https://wa.me/923472507845?text=Assalamualaikum%20Wake%20%26%20Crave%2C%20I%20want%20to%20order" target="_blank" rel="noopener">Order on WhatsApp</a>
       <a class="btn btn-fire" href="#menu">Explore the menu</a>
+      <button class="btn btn-ghost" id="trackBtnHero" type="button">Track Order</button>
     </div>
     <div class="hero-chips">
       <span class="chip">Zingato Burger <b>Rs 500</b></span>
@@ -610,6 +625,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   <p class="form-msg" id="formMsg"></p>
   <div id="successBox"></div>
   <div class="order-actions">
+    <button class="btn btn-ghost" id="addToCartBtn" type="button">Add to Cart</button>
     <button class="btn btn-fire" id="websiteOrder" type="button">Place Website Order</button>
     <a class="btn btn-wa" id="whatsOrder" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
   </div>
@@ -632,8 +648,46 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   <div class="countdown" id="trackCountdown">45:00</div>
   <p id="trackStatus" style="text-align:center;font-weight:800"></p>
   <p style="text-align:center;color:var(--muted);font-size:.82rem">Average delivery time is 45 minutes. This page updates automatically when the restaurant updates your order.</p>
+  <div class="order-actions">
+    <button class="btn btn-fire" id="anotherOrderBtn" type="button">Place Another Order</button>
+    <button class="btn btn-ghost" id="myOrdersBtn" type="button">Track Order</button>
+  </div>
  </div>
 </div>
+
+<div class="modal" id="trackListModal" role="dialog" aria-modal="true" aria-label="Track order">
+ <div class="sheet">
+  <button class="close" data-close type="button" aria-label="Close">×</button>
+  <p class="eyebrow">Wake &amp; Crave</p>
+  <h3>Track Order</h3>
+  <label>Enter your Order ID</label>
+  <input id="trackIdInput" placeholder="Example: WC-123456">
+  <button class="btn btn-fire" id="trackLookupBtn" type="button" style="width:100%;justify-content:center;margin-top:10px">Track</button>
+  <p class="form-msg" id="trackMsg"></p>
+  <h4 style="margin:16px 0 4px">My orders</h4>
+  <div id="myOrders"></div>
+ </div>
+</div>
+<div class="modal" id="cartModal" role="dialog" aria-modal="true" aria-label="Cart">
+ <div class="sheet">
+  <button class="close" data-close type="button" aria-label="Close">×</button>
+  <p class="eyebrow">Wake &amp; Crave</p>
+  <h3>Your Cart</h3>
+  <p style="color:var(--muted);font-size:.85rem">Your cart is saved on this device for 2 hours.</p>
+  <div id="cartItems"></div>
+  <div class="total-line"><span>Subtotal</span><b id="cartTotal">Rs 0</b></div>
+  <label>Your name</label><input id="cartName" autocomplete="name" placeholder="Full name">
+  <label>Phone number</label><input id="cartPhone" autocomplete="tel" inputmode="tel" placeholder="03XX-XXXXXXX">
+  <label>Delivery address</label><textarea id="cartAddress" placeholder="House / flat, street, area, nearest landmark"></textarea>
+  <label>Note (optional)</label><input id="cartNote" placeholder="Less spicy, extra sauce, etc.">
+  <p class="form-msg" id="cartMsg"></p>
+  <div class="order-actions">
+    <button class="btn btn-fire" id="cartOrderBtn" type="button">Place Order</button>
+    <a class="btn btn-wa" id="cartWhatsBtn" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-label="Admin panel">
  <div class="sheet">
   <button class="close" data-close type="button" aria-label="Close">×</button>
@@ -1136,7 +1190,7 @@ $("websiteOrder").onclick=async()=>{
     $("formMsg").textContent="Website order could not reach the admin panel. Please use Order on WhatsApp.";
     return;
   }
-  $("successBox").innerHTML="";showTrack(order);
+  saveCart([]);recordTracked(order);$("successBox").innerHTML="";showTrack(order);
   $("formMsg").textContent="";
 };
 async function renderAdmin(){
@@ -1182,6 +1236,136 @@ $("adminLoginBtn").onclick=async()=>{
 $("adminRefresh").onclick=renderAdmin;
 $("adminLogout").onclick=()=>{sessionStorage.removeItem("wc_admin");sessionStorage.removeItem("wc_admin_pass");$("adminModal").classList.remove("open")};
 
+
+/* ---------- cart (saved 2 hours) + tracked orders ---------- */
+const CART_KEY="wc_cart",TRACK_KEY="wc_tracked";
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+function loadCart(){try{const c=JSON.parse(localStorage.getItem(CART_KEY)||"null");if(!c||Date.now()>c.expires){localStorage.removeItem(CART_KEY);return[]}return c.items||[]}catch(e){return[]}}
+function saveCart(items){localStorage.setItem(CART_KEY,JSON.stringify({items:items,expires:Date.now()+2*60*60*1000}));paintCartCount()}
+function paintCartCount(){$("cartCount").textContent=loadCart().reduce((s,i)=>s+i.qty,0)}
+function addToCart(name,price,qty){
+  const items=loadCart();const ex=items.find(i=>i.name===name&&i.price===price);
+  if(ex)ex.qty=Math.min(20,ex.qty+qty);else items.push({name:name,price:price,qty:qty});
+  saveCart(items);toast("Added to cart: "+name);
+}
+function cartSummary(items){return items.map(i=>i.name+" x"+i.qty+" — "+money(i.price*i.qty)).join("\n")}
+function renderCart(){
+  const items=loadCart();const box=$("cartItems");
+  box.innerHTML=items.length?"":'<p style="color:var(--muted)">Your cart is empty. Add something tasty from the menu.</p>';
+  items.forEach((it,idx)=>{
+    const row=document.createElement("div");row.className="cart-row";
+    row.innerHTML="<div><b>"+it.name+"</b><br><small>"+money(it.price)+" each</small></div>";
+    const q=document.createElement("div");q.className="qty-btns";
+    const minus=document.createElement("button");minus.textContent="−";
+    const val=document.createElement("b");val.textContent=it.qty;
+    const plus=document.createElement("button");plus.textContent="+";
+    const del=document.createElement("button");del.textContent="×";del.title="Remove";
+    minus.onclick=()=>{it.qty--;if(it.qty<1)items.splice(idx,1);saveCart(items);renderCart()};
+    plus.onclick=()=>{it.qty=Math.min(20,it.qty+1);saveCart(items);renderCart()};
+    del.onclick=()=>{items.splice(idx,1);saveCart(items);renderCart()};
+    q.append(minus,val,plus,del);row.appendChild(q);box.appendChild(row);
+  });
+  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+  $("cartTotal").textContent=money(total);
+  $("cartWhatsBtn").href=orderLink(cartSummary(items)+"\nTotal: "+money(total));
+}
+function loadTracked(){try{return JSON.parse(localStorage.getItem(TRACK_KEY)||"[]")}catch(e){return[]}}
+function saveTracked(list){localStorage.setItem(TRACK_KEY,JSON.stringify(list))}
+function recordTracked(order){
+  let list=loadTracked().filter(o=>o.id!==order.id);
+  list.unshift({id:order.id,item:order.item,total:order.total,time:order.time,status:order.status||"New"});
+  saveTracked(list);
+}
+function remainingText(time){
+  const left=Math.max(0,new Date(time).getTime()+45*60*1000-Date.now());
+  const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+async function refreshTracked(){
+  let list=loadTracked();const now=Date.now();let changed=false;
+  for(const o of list){
+    try{
+      const r=await fetch("/api/orders?id="+encodeURIComponent(o.id)+"&t="+now,{cache:"no-store"});
+      const d=await r.json();
+      if(r.ok&&d.order){o.status=d.order.status;o.item=d.order.item;o.total=d.order.total;changed=true;
+        if((o.status==="Delivered"||o.status==="Cancelled")&&!o.doneAt)o.doneAt=now;}
+    }catch(e){}
+  }
+  const before=list.length;
+  list=list.filter(o=>!(o.doneAt&&now-o.doneAt>5*60*1000));
+  if(changed||list.length!==before)saveTracked(list);
+  return list;
+}
+async function renderMyOrders(){
+  const list=await refreshTracked();const box=$("myOrders");
+  box.innerHTML=list.length?"":'<p style="color:var(--muted)">No orders yet. Place an order and it will appear here with its timer.</p>';
+  list.forEach(o=>{
+    const row=document.createElement("div");row.className="track-row";
+    row.innerHTML="<div><b>"+o.id+"</b><br><small>"+o.item+"</small><br><small>Status: "+o.status+"</small></div><div style='text-align:right'><b>"+remainingText(o.time)+"</b><br><small>"+money(o.total)+"</small></div>";
+    row.onclick=()=>{$("trackListModal").classList.remove("open");showTrack(o)};
+    box.appendChild(row);
+  });
+}
+let trackListTimer=null;
+function openTrackList(){
+  document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"));
+  $("trackListModal").classList.add("open");$("trackMsg").textContent="";renderMyOrders();
+  clearInterval(trackListTimer);trackListTimer=setInterval(()=>{if($("trackListModal").classList.contains("open"))renderMyOrders()},15000);
+}
+$("trackBtn").onclick=openTrackList;
+$("trackBtnHero").onclick=openTrackList;
+$("myOrdersBtn").onclick=openTrackList;
+$("anotherOrderBtn").onclick=()=>{$("trackModal").classList.remove("open");document.getElementById("menu").scrollIntoView({behavior:"smooth"})};
+$("trackLookupBtn").onclick=async()=>{
+  const id=$("trackIdInput").value.trim().toUpperCase();
+  if(!id){$("trackMsg").textContent="Please enter your Order ID.";return}
+  $("trackMsg").textContent="Finding your order…";
+  try{
+    const r=await fetch("/api/orders?id="+encodeURIComponent(id)+"&t="+Date.now(),{cache:"no-store"});
+    const d=await r.json();
+    if(!r.ok||!d.order)throw new Error("not found");
+    recordTracked(d.order);$("trackMsg").textContent="";
+    $("trackListModal").classList.remove("open");showTrack(d.order);
+  }catch(e){$("trackMsg").textContent="Order not found. Please check the Order ID."}
+};
+$("cartBtn").onclick=()=>{renderCart();$("cartModal").classList.add("open")};
+$("addToCartBtn").onclick=()=>{
+  let item=curOrder.name;
+  if(curOrder.isPizza)item=(curOrder.flavor||"Pizza")+" Pizza — "+(curOrder.size||"");
+  else if(curOrder.variant)item=curOrder.name+" — "+curOrder.variant;
+  addToCart(item,curOrder.price,curOrder.qty);
+  $("orderModal").classList.remove("open");renderCart();$("cartModal").classList.add("open");
+};
+$("cartOrderBtn").onclick=async()=>{
+  const items=loadCart();
+  const name=$("cartName").value.trim(),phone=$("cartPhone").value.trim(),address=$("cartAddress").value.trim();
+  if(!items.length){$("cartMsg").textContent="Your cart is empty.";return}
+  if(!name||phone.replace(/\D/g,"").length<10||address.length<10){$("cartMsg").textContent="Please add your name, proper phone number and full delivery address.";return}
+  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+  let order={id:"WC-"+Date.now().toString().slice(-6),item:cartSummary(items),total:total,name:name,phone:phone,address:address,location:"",note:$("cartNote").value.trim(),status:"New",time:new Date().toISOString()};
+  $("cartMsg").textContent="Placing your order…";
+  try{
+    const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(order)});
+    const data=await r.json();if(!r.ok)throw new Error(data.error||"Order failed");order=data.order;
+  }catch(e){$("cartMsg").textContent="Order could not reach the restaurant. Please use Order on WhatsApp.";return}
+  saveCart([]);recordTracked(order);
+  $("cartModal").classList.remove("open");showTrack(order);
+};
+/* Add to Cart button on every menu/deal card */
+document.querySelectorAll(".item,.deal").forEach(card=>{
+  const orderBtn=card.querySelector(".order");if(!orderBtn)return;
+  const b=document.createElement("button");b.type="button";b.className="btn btn-ghost add-cart";b.textContent="Add to Cart";
+  b.onclick=e=>{
+    e.preventDefault();e.stopPropagation();
+    const name=((card.querySelector("h3")||{}).textContent||"Item").trim();
+    const priceText=(card.querySelector(".price")||{}).textContent||"";
+    const prices=(String(priceText).replace(/,/g,"").match(/\d+/g)||[]).map(Number);
+    if(/pizza/i.test(name)&&!/deal|fries/i.test(name)||prices.length>1){openOrder(name,priceText);toast("Choose options, then Add to Cart")}
+    else addToCart(name,parsePrice(priceText),1);
+  };
+  orderBtn.parentNode.insertBefore(b,orderBtn.nextSibling);
+});
+paintCartCount();
 </script>
 </body>
 </html>
