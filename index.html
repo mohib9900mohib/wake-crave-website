@@ -810,8 +810,8 @@ const MENU={
 
 function itemImage(name,cat){
   const n=name.toLowerCase();
-  if(n.includes("mayo garlic"))return IMG.sauces;
-  if(n.includes("dip sauce"))return IMG.sauces;
+  if(n==="mayo garlic")return IMG.sauces;
+  if(n==="dip sauce")return IMG.sauces;
   if(n.includes("dinner roll"))return IMG.dinner_roll;
   if(n.includes("extra cheese slice"))return IMG.cheese_slice;
   if(n.includes("crispy hot shots"))return IMG.crispy_hot_shots;
