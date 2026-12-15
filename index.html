@@ -864,6 +864,8 @@ const MENU={
 
 function itemImage(name,cat){
   const n=name.toLowerCase();
+  if(n==="soft drink")return IMG.cola_345;
+  if(n==="mineral water")return IMG.water_small;
   if(n==="mayo garlic")return IMG.sauces;
   if(n==="dip sauce")return IMG.sauces;
   if(n.includes("dinner roll"))return IMG.dinner_roll;
@@ -933,8 +935,8 @@ function itemImage(name,cat){
   if(n.includes("0.5 ltr"))return IMG.cola_05;
   if(n.includes("1.5 ltr"))return IMG.cola_15;
   if(n.includes("1 ltr"))return IMG.cola_1l;
-  if(n.includes("mineral water small"))return IMG.water_small;
-  if(n.includes("mineral water large"))return IMG.water_large;
+  if(n.includes("water")&&n.includes("small"))return IMG.water_small;
+  if(n.includes("water")&&n.includes("large"))return IMG.water_large;
   if(n.includes("chicken corn soup"))return IMG.chicken_corn_soup;
   if(n.includes("masala fries"))return IMG.masala_fries;
   if(n.includes("chipotle fries"))return IMG.chipotle_fries;
