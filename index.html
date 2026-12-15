@@ -339,7 +339,9 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   .mobile-video-card{width:94%;margin-inline:auto;border-radius:16px}
   .mobile-video-card video{aspect-ratio:16/9}
   .mobile-video-card figcaption{padding:11px 13px;font-size:.8rem}
-  .gallery-grid{gap:9px}.gallery-card{min-height:128px;border-radius:13px}
+  .gallery-grid{display:flex;overflow-x:auto;gap:10px;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .gallery-grid::-webkit-scrollbar{display:none}
+  .gallery-card{flex:0 0 62vw;min-height:175px;border-radius:15px;scroll-snap-align:start}
   .gallery-card figcaption{padding:22px 10px 9px;font-size:.78rem}
   .visit-card,.big-cta{padding:19px 16px;border-radius:16px}
   .visit-card h3{font-size:1.1rem;margin-bottom:12px}
