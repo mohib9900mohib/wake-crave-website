@@ -278,6 +278,13 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 .total-line{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);font-weight:900}
 .total-line b{color:var(--amber);font-size:1.25rem}
 .form-msg{color:#ffb3a7;font-weight:800;margin-top:12px;min-height:22px}
+
+.track-steps{display:flex;justify-content:space-between;gap:6px;margin:16px 0}
+.track-step{flex:1;text-align:center;font-size:.72rem;color:var(--muted)}
+.track-step i{display:block;width:14px;height:14px;border-radius:50%;background:#3a2a18;margin:0 auto 6px}
+.track-step.on{color:var(--cream);font-weight:800}
+.track-step.on i{background:linear-gradient(92deg,#ffb51e,#ff4d2e)}
+.countdown{font-size:2.2rem;font-weight:900;text-align:center;margin:8px 0}
 .success-box{border:1px solid rgba(46,224,111,.4);background:rgba(46,224,111,.08);border-radius:16px;padding:16px;margin-top:16px;color:var(--cream)}
 .admin-order{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;background:rgba(10,7,5,.45)}
 .admin-order b{color:var(--amber)}
@@ -606,6 +613,25 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <button class="btn btn-fire" id="websiteOrder" type="button">Place Website Order</button>
     <a class="btn btn-wa" id="whatsOrder" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
   </div>
+ </div>
+</div>
+
+<div class="modal" id="trackModal" role="dialog" aria-modal="true" aria-label="Order tracking">
+ <div class="sheet">
+  <button class="close" data-close type="button" aria-label="Close">×</button>
+  <p class="eyebrow">Wake &amp; Crave</p>
+  <h3 id="trackTitle">Order placed</h3>
+  <p id="trackItem" style="color:var(--muted)"></p>
+  <div class="track-steps">
+    <div class="track-step" data-step="New"><i></i>Received</div>
+    <div class="track-step" data-step="Preparing"><i></i>Preparing</div>
+    <div class="track-step" data-step="On the way"><i></i>On the way</div>
+    <div class="track-step" data-step="Delivered"><i></i>Delivered</div>
+  </div>
+  <p style="text-align:center;color:var(--muted);margin:0">Estimated delivery time</p>
+  <div class="countdown" id="trackCountdown">45:00</div>
+  <p id="trackStatus" style="text-align:center;font-weight:800"></p>
+  <p style="text-align:center;color:var(--muted);font-size:.82rem">Average delivery time is 45 minutes. This page updates automatically when the restaurant updates your order.</p>
  </div>
 </div>
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-label="Admin panel">
@@ -1000,6 +1026,36 @@ $("useLocation").onclick=()=>{
     $("formMsg").textContent="Location added.";
   },()=>{$("formMsg").textContent="Location permission denied. Please write your full address."},{timeout:10000});
 };
+
+let trackTimer=null,trackPoll=null;
+function showTrack(order){
+  $("orderModal").classList.remove("open");
+  $("trackModal").classList.add("open");
+  $("trackTitle").textContent="Order placed: "+order.id;
+  $("trackItem").textContent=order.item+" · "+money(order.total);
+  localStorage.setItem("wc_last_order",JSON.stringify(order));
+  const started=new Date(order.time).getTime()||Date.now();
+  const steps=["New","Preparing","On the way","Delivered"];
+  const paint=(status)=>{
+    const idx=Math.max(0,steps.indexOf(status));
+    document.querySelectorAll(".track-step").forEach((el,i)=>el.classList.toggle("on",i<=idx));
+    $("trackStatus").textContent=status==="Cancelled"?"Order cancelled":status==="Delivered"?"Delivered. Enjoy your meal!":"Status: "+status;
+  };
+  paint(order.status||"New");
+  clearInterval(trackTimer);clearInterval(trackPoll);
+  const tick=()=>{
+    const left=Math.max(0,started+45*60*1000-Date.now());
+    const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+    $("trackCountdown").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  };tick();trackTimer=setInterval(tick,1000);
+  const poll=async()=>{
+    try{
+      const r=await fetch("/api/orders?id="+encodeURIComponent(order.id)+"&t="+Date.now(),{cache:"no-store"});
+      const d=await r.json();if(r.ok&&d.order)paint(d.order.status);
+    }catch(e){}
+  };
+  trackPoll=setInterval(poll,10000);
+}
 $("websiteOrder").onclick=async()=>{
   const name=$("custName").value.trim(),phone=$("custPhone").value.trim(),address=$("custAddress").value.trim();
   if(!name||phone.replace(/\D/g,"").length<10||address.length<10){
@@ -1016,8 +1072,7 @@ $("websiteOrder").onclick=async()=>{
     $("formMsg").textContent="Website order could not reach the admin panel. Please use Order on WhatsApp.";
     return;
   }
-  const msg="New Website Order "+order.id+"\n"+order.item+"\nName: "+name+"\nPhone: "+phone+"\nAddress: "+address+(order.location?"\nLocation: "+order.location:"")+(order.note?"\nNote: "+order.note:"");
-  $("successBox").innerHTML='<div class="success-box"><b>Order placed: '+order.id+'</b><br>Tap below to send it instantly to Wake &amp; Crave on WhatsApp.<br><br><a class="btn btn-wa" target="_blank" rel="noopener" href="'+WA+encodeURIComponent(msg)+'">Send Order on WhatsApp</a></div>';
+  $("successBox").innerHTML="";showTrack(order);
   $("formMsg").textContent="";
 };
 async function renderAdmin(){

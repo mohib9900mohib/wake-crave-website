@@ -48,6 +48,13 @@ export default async function handler(req, res) {
       return send(res, 201, { order });
     }
 
+    if (req.method === "GET" && req.query && req.query.id) {
+      const id = String(req.query.id);
+      if (!/^WC-\d+$/.test(id)) return send(res, 400, { error: "Invalid order id." });
+      const order = await readOrder("orders/" + id + ".json");
+      if (!order) return send(res, 404, { error: "Order not found." });
+      return send(res, 200, { order: { id: order.id, item: order.item, total: order.total, status: order.status, time: order.time } });
+    }
     if (!isAdmin(req)) return send(res, 401, { error: "Unauthorized" });
 
     if (req.method === "GET") {
