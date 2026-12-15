@@ -284,6 +284,84 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 .admin-order select{margin-top:10px}
 @media(max-width:600px){.sheet{padding:22px 18px;border-radius:22px}.choice-grid{grid-template-columns:1fr 1fr}.order-actions{grid-template-columns:1fr}.admin-btn{left:12px;bottom:12px;padding:9px 13px}}
 
+
+/* compact phone layout — matched to mohib's screenshots */
+@media(max-width:600px){
+  body{font-size:14px;line-height:1.45}
+  .wrap{width:94vw}
+  .nav{height:52px}
+  .logo b{font-size:.92rem}.logo small{font-size:.44rem}
+  .nav .btn{padding:7px 11px;font-size:.74rem}
+  .hero{min-height:76svh}
+  .hero-inner{padding:76px 0 38px}
+  .open-badge{font-size:.7rem;padding:6px 10px;margin-bottom:12px}
+  .hero h1{font-size:2.65rem;line-height:1}
+  .hero .sub{font-size:.9rem;margin:12px 0 16px}
+  .btn{padding:9px 15px;font-size:.82rem}
+  .hero-chips{grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}
+  .chip{font-size:.72rem;padding:6px 8px}
+  .strip .wrap{font-size:.64rem;gap:7px 13px}
+  .section{padding:38px 0}
+  .section-head{margin-bottom:18px}
+  .eyebrow{font-size:.56rem;letter-spacing:.16em}
+  .section-head h2{font-size:1.62rem;margin:7px 0 8px}
+  .section-head p{font-size:.86rem}
+  .scroll-sticky{top:52px;height:calc(100svh - 52px);padding-top:16px}
+  .scroll-copy h2{font-size:1.5rem}
+  .scroll-copy p{font-size:.84rem}
+  .stage{width:92%;margin-inline:auto;border-radius:16px}
+  .stage-label{font-size:.78rem;padding:6px 9px;left:9px;bottom:9px}
+  .slider{border-radius:18px}
+  .slide-media{min-height:190px}
+  .slide-body{padding:16px}
+  .slide-body .tag{font-size:.62rem;padding:4px 9px}
+  .slide-body h3{font-size:1.35rem;margin:10px 0 6px}
+  .slide-body p{font-size:.84rem}
+  .slide-price{font-size:1.25rem;margin:7px 0 12px}
+  .slider-ui{padding:10px 12px}.arrow{width:34px;height:34px;font-size:1rem}
+  .thumbs{padding:10px 12px 12px}
+  .thumb{font-size:.72rem;padding:4px 10px 4px 4px}.thumb img{width:28px;height:28px}
+  .tabs,.deal-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding-bottom:6px;scrollbar-width:none;margin-bottom:14px}
+  .tabs::-webkit-scrollbar,.deal-tabs::-webkit-scrollbar{display:none}
+  .tab,.deal-tab{flex:0 0 auto;padding:7px 13px;font-size:.78rem}
+  .menu-note{font-size:.78rem;margin-bottom:12px;min-height:0}
+  .menu-grid,.deal-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .item,.deal{padding:12px;border-radius:13px;gap:5px}
+  .item h3,.deal h3{font-size:.82rem;line-height:1.25}
+  .item p{display:none}
+  .deal p{font-size:.74rem;line-height:1.4;min-height:0}
+  .deal small{font-size:.56rem}
+  .item-foot{flex-direction:column;align-items:flex-start;gap:7px;margin-top:2px}
+  .price{font-size:.88rem}.deal .price{font-size:1.05rem;margin:7px 0 9px}
+  .order{font-size:.74rem;padding:6px 11px}
+  .mobile-video-sec{padding:38px 0}
+  .mobile-video-card{width:94%;margin-inline:auto;border-radius:16px}
+  .mobile-video-card video{aspect-ratio:16/9}
+  .mobile-video-card figcaption{padding:11px 13px;font-size:.8rem}
+  .gallery-grid{gap:9px}.gallery-card{min-height:128px;border-radius:13px}
+  .gallery-card figcaption{padding:22px 10px 9px;font-size:.78rem}
+  .visit-card,.big-cta{padding:19px 16px;border-radius:16px}
+  .visit-card h3{font-size:1.1rem;margin-bottom:12px}
+  .row{padding-bottom:9px}.row b{font-size:.82rem}.row span{font-size:.82rem}
+  .big-cta h3{font-size:1.45rem}.big-cta p{font-size:.86rem}
+  .sheet{padding:17px 15px;border-radius:18px;max-height:94svh}
+  .sheet h3{font-size:1.3rem;margin-right:34px}
+  .sheet .close{width:34px;height:34px;font-size:1rem}
+  .sheet label{font-size:.78rem;margin:12px 0 6px}
+  .sheet input,.sheet textarea,.sheet select{padding:10px 11px;border-radius:11px;font-size:.9rem}
+  .sheet textarea{min-height:60px}
+  .choice{padding:9px;font-size:.82rem;border-radius:11px}
+  .choice-grid{gap:7px}
+  .qty-row button{width:34px;height:34px}
+  .total-line{margin-top:13px;padding-top:11px;font-size:.9rem}
+  .total-line b{font-size:1.05rem}
+  .order-actions{grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+  .order-actions .btn{padding:10px 8px;font-size:.8rem}
+  .wa-float{right:10px;bottom:10px;padding:9px 13px;font-size:.8rem}
+  .admin-btn{left:10px;bottom:10px;padding:8px 11px;font-size:.74rem}
+  footer{padding:26px 0 78px;font-size:.8rem}
+}
+
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
