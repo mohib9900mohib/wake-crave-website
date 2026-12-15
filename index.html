@@ -587,6 +587,10 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <label>2. Choose size</label>
     <div class="choice-grid" id="sizeGrid"></div>
   </div>
+  <div id="variantBox" style="display:none">
+    <label id="variantLabel">Choose size</label>
+    <div class="choice-grid" id="variantGrid"></div>
+  </div>
   <label>Quantity</label>
   <div class="qty-row"><button id="qtyMinus" type="button">−</button><b id="qtyVal">1</b><button id="qtyPlus" type="button">+</button></div>
   <div class="total-line"><span>Total</span><b id="ordTotal">Rs 0</b></div>
@@ -907,13 +911,14 @@ document.getElementById("galleryGrid").innerHTML=GALLERY.map(([img,name,price])=
 /* ---------- website ordering + WhatsApp + admin ---------- */
 const REG_FLAVORS=["Tikka","Afghani","Fajita","Creamy","Creamy Tikka","Margherita Lover","Vegetable Lover","Supreme","Chicken Pepperoni","Beef Pepperoni"];
 const SIG_FLAVORS=["Border Cheesy","Siracha Spice Lover","Kabab Loaded Crust","Calozone"];
-let curOrder={name:"",price:0,flavor:"",size:"",qty:1,isPizza:false};
+let curOrder={name:"",price:0,flavor:"",size:"",variant:"",qty:1,isPizza:false};
 const $=id=>document.getElementById(id);
 const money=n=>"Rs "+n.toLocaleString("en-PK");
 function parsePrice(s){const m=String(s).replace(/,/g,"").match(/\d+/);return m?parseInt(m[0],10):0}
 function orderSummary(){
   let item=curOrder.name;
   if(curOrder.isPizza)item=(curOrder.flavor||"Pizza")+" Pizza — "+(curOrder.size||"");
+  else if(curOrder.variant)item=curOrder.name+" — "+curOrder.variant;
   return item+" x"+curOrder.qty+" — "+money(curOrder.price*curOrder.qty);
 }
 function refreshOrder(){
@@ -929,7 +934,7 @@ function openOrder(name,priceText){
   const signature=SIG_FLAVORS.some(f=>name.toLowerCase().includes(f.toLowerCase()))||name==="Calozone";
   const regular=name.toLowerCase().includes("regular pizza");
   const singlePizza=/pizza/i.test(name)&&!/deal|fries|joy|happiness/i.test(name);
-  curOrder={name:name,price:parsePrice(priceText),flavor:"",size:"",qty:1,isPizza:singlePizza};
+  curOrder={name:name,price:parsePrice(priceText),flavor:"",size:"",variant:"",qty:1,isPizza:singlePizza};
   $("ordTitle").textContent=name;
   $("ordDesc").textContent=singlePizza?"Choose flavour, then size. Then order on the website or WhatsApp.":"Order on the website with address and phone, or send it on WhatsApp.";
   $("formMsg").textContent="";$("successBox").innerHTML="";
@@ -944,6 +949,25 @@ function openOrder(name,priceText){
       fg.innerHTML="";flavors.forEach(f=>fg.appendChild(choiceBtn(f,"",curOrder.flavor===f,()=>{curOrder.flavor=f;draw();refreshOrder()})));
       sg.innerHTML="";sizes.forEach(([s,pr])=>sg.appendChild(choiceBtn(s,money(pr),curOrder.size===s,()=>{curOrder.size=s;curOrder.price=pr;draw();refreshOrder()})));
     };draw();
+  }
+
+  const prices=(String(priceText).replace(/,/g,"").match(/\d+/g)||[]).map(Number);
+  const vBox=$("variantBox");vBox.style.display="none";
+  if(!singlePizza&&prices.length>1){
+    const n=name.toLowerCase();
+    let labels=null,title="Choose size";
+    if(n.includes("momo")){labels=["Steam","Fried","Crunchy Fried"];title="Choose type"}
+    else if(n.includes("fries")||n.includes("pasta")||n.includes("lasagna"))labels=["Small","Large"];
+    else{labels=["Regular","Double patty with cheese"];title="Choose patty"}
+    const opts=prices.slice(0,labels.length).map((pr,i)=>[labels[i],pr]);
+    if(opts.length>1){
+      vBox.style.display="block";$("variantLabel").textContent=title;
+      curOrder.variant=opts[0][0];curOrder.price=opts[0][1];
+      const vg=$("variantGrid");
+      const drawV=()=>{vg.innerHTML="";opts.forEach(([lab,pr])=>vg.appendChild(choiceBtn(lab,money(pr),curOrder.variant===lab,()=>{curOrder.variant=lab;curOrder.price=pr;drawV();refreshOrder()})))};
+      drawV();
+      $("ordDesc").textContent="First choose "+title.replace("Choose ","")+", then quantity and your details.";
+    }
   }
   refreshOrder();$("orderModal").classList.add("open");
 }
