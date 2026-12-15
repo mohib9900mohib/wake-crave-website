@@ -287,6 +287,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 .qty-btns{display:flex;gap:6px;align-items:center}
 .qty-btns button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line,#3a2a18);background:transparent;color:inherit;font-weight:900;cursor:pointer}
 .add-cart{margin-top:8px;width:100%}
+.item-img,.deal-img{width:100%;height:170px;object-fit:cover;border-radius:13px;background:#000}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1d1408;color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;z-index:99;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media(max-width:640px){.nav-actions .btn{padding:8px 10px;font-size:.78rem}header nav{display:none}}
 .track-steps{display:flex;justify-content:space-between;gap:6px;margin:16px 0}
@@ -1166,7 +1167,7 @@ function showTrack(order){
   const tick=()=>{
     const left=Math.max(0,started+45*60*1000-Date.now());
     const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
-    $("trackCountdown").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    $("trackCountdown").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");if(left===0)$("trackStatus").textContent="Taking a little longer than 45 minutes — your order is still being tracked.";
   };tick();trackTimer=setInterval(tick,1000);
   const poll=async()=>{
     try{
@@ -1353,8 +1354,10 @@ $("cartOrderBtn").onclick=async()=>{
   saveCart([]);recordTracked(order);
   $("cartModal").classList.remove("open");showTrack(order);
 };
-/* Add to Cart button on every menu/deal card */
+/* Add to Cart button on every menu/deal card (cards re-render per tab) */
+function ensureCartButtons(){
 document.querySelectorAll(".item,.deal").forEach(card=>{
+  if(card.querySelector(".add-cart"))return;
   const orderBtn=card.querySelector(".order");if(!orderBtn)return;
   const b=document.createElement("button");b.type="button";b.className="btn btn-ghost add-cart";b.textContent="Add to Cart";
   b.onclick=e=>{
@@ -1367,6 +1370,9 @@ document.querySelectorAll(".item,.deal").forEach(card=>{
   };
   orderBtn.parentNode.insertBefore(b,orderBtn.nextSibling);
 });
+}
+ensureCartButtons();
+new MutationObserver(()=>ensureCartButtons()).observe(document.body,{childList:true,subtree:true});
 paintCartCount();
 </script>
 </body>
