@@ -164,6 +164,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 .foot{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
 .wa-float{position:fixed;right:20px;bottom:20px;z-index:70;display:flex;align-items:center;gap:10px;background:linear-gradient(92deg,#1faa55,#128c4a);color:#fff;font-weight:900;border-radius:999px;padding:15px 22px;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:transform .25s ease}
 .wa-float:hover{transform:translateY(-3px)}
+.mobile-video-sec{display:none}
 
 @media(max-width:980px){
   .nav nav{display:none}
@@ -205,7 +206,13 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   .eyebrow{font-size:.62rem;letter-spacing:.2em;line-height:1.7}
   .section-head h2{font-size:2.2rem;line-height:1.02;margin:10px 0 12px}
   .section-head p{font-size:.98rem}
-  .scroll-sec{height:320vh;scroll-margin-top:64px}
+  .scroll-sec{height:205vh;scroll-margin-top:64px}
+  .scroll-copy .supplied{display:none}
+  .mobile-video-sec{display:block;padding:58px 0;background:radial-gradient(700px 420px at 80% 0%,rgba(242,118,27,.14),transparent 60%),var(--bg)}
+  .mobile-video-card{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#000;box-shadow:var(--shadow)}
+  .mobile-video-card video{width:100%;aspect-ratio:16/10;object-fit:cover}
+  .mobile-video-card figcaption{padding:16px 18px;background:var(--panel);color:var(--muted);font-size:.92rem;line-height:1.55}
+  .mobile-video-card figcaption b{color:var(--cream)}
   .scroll-sticky{top:60px;height:calc(100svh - 60px);align-items:flex-start;padding-top:22px}
   .scroll-grid{gap:14px}
   .scroll-copy h2{font-size:2.05rem;line-height:1.02;margin:8px 0 10px}
@@ -352,6 +359,21 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   </div>
 </section>
 
+<!-- MOBILE ONLY : supplied Zinger video, moved away from scroll burger -->
+<section class="mobile-video-sec" aria-label="Zingato video">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">The signature Zingato</p>
+      <h2>Steam. Crunch. <span class="flame">Sauce drip.</span></h2>
+      <p>The burger that built the craving — crispy fillet, melted cheese and fries on the side.</p>
+    </div>
+    <figure class="mobile-video-card">
+      <video id="mobileVideo" autoplay muted loop playsinline preload="none" aria-label="Wake and Crave Zinger burger video"></video>
+      <figcaption><b>Zingato (Crispy Zinger)</b> — Reg Rs 500 · Double patty with cheese Rs 750 · Served with fries</figcaption>
+    </figure>
+  </div>
+</section>
+
 <!-- DEALS -->
 <section class="section deals-sec" id="deals">
   <div class="wrap">
@@ -468,6 +490,12 @@ slidesEl.addEventListener("touchend",e=>{
   touchX=null;
 },{passive:true});
 go(0);
+
+/* mobile: supplied video lives in its own later section, not with the scroll burger */
+if(window.matchMedia("(max-width:600px)").matches){
+  const mv=document.getElementById("mobileVideo"),sv=document.querySelector(".supplied video source"),sp=document.querySelector(".supplied video");
+  if(mv&&sv){if(sp&&sp.poster)mv.poster=sp.poster;mv.src=sv.src;const pr=mv.play();if(pr)pr.catch(()=>{})}
+}
 
 /* ---------- scroll burger frames ---------- */
 const TOTAL=62,frameImg=document.getElementById("frameImg"),bar=document.getElementById("progressBar"),
