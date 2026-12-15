@@ -591,8 +591,8 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <button class="btn btn-fire" id="adminLoginBtn" type="button" style="width:100%;justify-content:center;margin-top:8px">Login</button>
   </div>
   <div id="adminPanel" style="display:none">
-    <p style="color:var(--muted)">Website orders received on this device/browser. Use WhatsApp orders for instant restaurant notification.</p>
-    <div id="adminOrders"></div>
+    <p style="color:var(--muted)">Live website orders from all devices. New orders appear here automatically.</p>
+    <button class="btn btn-ghost" id="adminRefresh" type="button" style="margin-top:12px">Refresh Orders</button><div id="adminOrders"></div>
     <button class="btn btn-ghost" id="adminLogout" type="button" style="margin-top:18px">Logout</button>
   </div>
  </div>
@@ -894,26 +894,40 @@ $("useLocation").onclick=()=>{
     $("formMsg").textContent="Location added.";
   },()=>{$("formMsg").textContent="Location permission denied. Please write your full address."},{timeout:10000});
 };
-$("websiteOrder").onclick=()=>{
+$("websiteOrder").onclick=async()=>{
   const name=$("custName").value.trim(),phone=$("custPhone").value.trim(),address=$("custAddress").value.trim();
   if(!name||phone.replace(/\D/g,"").length<10||address.length<10){
     $("formMsg").textContent="Please add your name, proper phone number and full delivery address.";return;
   }
-  const order={id:"WC-"+Date.now().toString().slice(-6),item:orderSummary(),total:curOrder.price*curOrder.qty,name:name,phone:phone,address:address,location:$("custLocation").value.trim(),note:$("custNote").value.trim(),status:"New",time:new Date().toLocaleString()};
-  const orders=JSON.parse(localStorage.getItem("wc_orders")||"[]");orders.unshift(order);
-  localStorage.setItem("wc_orders",JSON.stringify(orders));
+  let order={id:"WC-"+Date.now().toString().slice(-6),item:orderSummary(),total:curOrder.price*curOrder.qty,name:name,phone:phone,address:address,location:$("custLocation").value.trim(),note:$("custNote").value.trim(),status:"New",time:new Date().toLocaleString()};
+  $("formMsg").textContent="Placing your order…";
+  try{
+    const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(order)});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||"Order failed");
+    order=data.order;
+  }catch(err){
+    $("formMsg").textContent="Website order could not reach the admin panel. Please use Order on WhatsApp.";
+    return;
+  }
   const msg="New Website Order "+order.id+"\n"+order.item+"\nName: "+name+"\nPhone: "+phone+"\nAddress: "+address+(order.location?"\nLocation: "+order.location:"")+(order.note?"\nNote: "+order.note:"");
   $("successBox").innerHTML='<div class="success-box"><b>Order placed: '+order.id+'</b><br>Tap below to send it instantly to Wake &amp; Crave on WhatsApp.<br><br><a class="btn btn-wa" target="_blank" rel="noopener" href="'+WA+encodeURIComponent(msg)+'">Send Order on WhatsApp</a></div>';
   $("formMsg").textContent="";
 };
-function renderAdmin(){
-  const orders=JSON.parse(localStorage.getItem("wc_orders")||"[]");
-  $("adminOrders").innerHTML=orders.length?orders.map((o,i)=>'<div class="admin-order"><b>'+o.id+' · '+money(o.total)+'</b><p>'+o.item+'\n'+o.name+' · '+o.phone+'\n'+o.address+(o.location?'\n'+o.location:'')+(o.note?'\nNote: '+o.note:'')+'\n'+o.time+'</p><select data-order-status="'+i+'">'+["New","Preparing","On the way","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>').join(""):'<p style="color:var(--muted);margin-top:14px">No website orders yet on this device.</p>';
-  document.querySelectorAll("[data-order-status]").forEach(sel=>sel.onchange=()=>{
-    const list=JSON.parse(localStorage.getItem("wc_orders")||"[]");
-    list[Number(sel.dataset.orderStatus)].status=sel.value;
-    localStorage.setItem("wc_orders",JSON.stringify(list));
-  });
+async function renderAdmin(){
+  $("adminOrders").innerHTML='<p style="color:var(--muted);margin-top:14px">Loading orders…</p>';
+  try{
+    const r=await fetch("/api/orders",{headers:{"x-admin-password":sessionStorage.getItem("wc_admin_pass")||""}});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||"Could not load orders");
+    const orders=data.orders||[];
+    $("adminOrders").innerHTML=orders.length?orders.map(o=>'<div class="admin-order"><b>'+o.id+' · '+money(o.total)+'</b><p>'+o.item+'\n'+o.name+' · '+o.phone+'\n'+o.address+(o.location?'\n'+o.location:'')+(o.note?'\nNote: '+o.note:'')+'\n'+new Date(o.time).toLocaleString()+'</p><select data-order-id="'+o.id+'">'+["New","Preparing","On the way","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>').join(""):'<p style="color:var(--muted);margin-top:14px">No website orders yet.</p>';
+    document.querySelectorAll("[data-order-id]").forEach(sel=>sel.onchange=async()=>{
+      await fetch("/api/orders",{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-password":sessionStorage.getItem("wc_admin_pass")||""},body:JSON.stringify({id:sel.dataset.orderId,status:sel.value})});
+    });
+  }catch(err){
+    $("adminOrders").innerHTML='<p style="color:#ffb3a7;margin-top:14px">Could not load orders. Check login and refresh.</p>';
+  }
 }
 $("adminBtn").onclick=()=>{
   $("adminModal").classList.add("open");
@@ -922,12 +936,17 @@ $("adminBtn").onclick=()=>{
   $("adminPanel").style.display=logged?"block":"none";
   if(logged)renderAdmin();
 };
-$("adminLoginBtn").onclick=()=>{
-  if($("adminUser").value.trim()==="admin"&&$("adminPass").value==="wake2026"){
-    sessionStorage.setItem("wc_admin","1");$("adminLogin").style.display="none";$("adminPanel").style.display="block";renderAdmin();
+$("adminLoginBtn").onclick=async()=>{
+  if($("adminUser").value.trim()!=="admin"){$("adminMsg").textContent="Wrong username or password.";return}
+  const pass=$("adminPass").value;
+  const r=await fetch("/api/orders",{headers:{"x-admin-password":pass}});
+  if(r.ok){
+    sessionStorage.setItem("wc_admin","1");sessionStorage.setItem("wc_admin_pass",pass);
+    $("adminLogin").style.display="none";$("adminPanel").style.display="block";renderAdmin();
   }else $("adminMsg").textContent="Wrong username or password.";
 };
-$("adminLogout").onclick=()=>{sessionStorage.removeItem("wc_admin");$("adminModal").classList.remove("open")};
+$("adminRefresh").onclick=renderAdmin;
+$("adminLogout").onclick=()=>{sessionStorage.removeItem("wc_admin");sessionStorage.removeItem("wc_admin_pass");$("adminModal").classList.remove("open")};
 
 </script>
 </body>
