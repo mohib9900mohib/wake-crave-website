@@ -405,6 +405,29 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   footer{padding:26px 0 78px;font-size:.8rem}
 }
 
+
+@media(max-width:640px){
+  .nav{height:50px;gap:6px}
+  .logo b{font-size:.78rem;white-space:nowrap}
+  .logo small{font-size:.38rem;letter-spacing:.3em}
+  .nav-actions{gap:5px;margin-left:auto}
+  .nav-actions .btn{padding:6px 8px;font-size:.68rem;white-space:nowrap}
+  .wa-long{display:none}
+  .cart-badge{padding:0 5px;font-size:.62rem}
+  .hero{min-height:auto}
+  .hero video{object-fit:contain;object-position:center;background:#000}
+  .hero-inner{padding:70px 0 30px}
+  .hero h1{font-size:2.3rem}
+  .hero .sub{font-size:.86rem;margin:10px 0 14px}
+  .hero-ctas{gap:7px}
+  .hero-ctas .btn{padding:8px 13px;font-size:.78rem}
+  .open-badge{font-size:.66rem;padding:5px 9px;margin-bottom:10px}
+  .hero-chips{margin-top:13px;gap:6px}
+  .chip{font-size:.68rem;padding:5px 7px}
+  .stage{width:100%;margin-inline:0}
+  .stage img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;transform:none}
+  .scroll-copy h2{font-size:1.4rem}
+}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -422,7 +445,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <div class="nav-actions">
       <button class="btn btn-ghost" id="trackBtn" type="button">Track Order</button>
       <button class="btn btn-ghost" id="cartBtn" type="button">Cart <span class="cart-badge" id="cartCount">0</span></button>
-      <a class="btn btn-wa" href="https://wa.me/923472507845?text=Assalamualaikum%20Wake%20%26%20Crave%2C%20I%20want%20to%20order" target="_blank" rel="noopener">Order on WhatsApp</a>
+      <a class="btn btn-wa" href="https://wa.me/923472507845?text=Assalamualaikum%20Wake%20%26%20Crave%2C%20I%20want%20to%20order" target="_blank" rel="noopener"><span class="wa-long">Order on </span>WhatsApp</a>
     </div>
   </div>
 </header>
