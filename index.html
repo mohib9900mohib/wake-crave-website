@@ -290,6 +290,14 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 .item-img,.deal-img{width:100%;height:170px;object-fit:cover;border-radius:13px;background:#000}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1d1408;color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;z-index:99;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media(max-width:640px){.nav-actions .btn{padding:8px 10px;font-size:.78rem}header nav{display:none}}
+
+.cancel-pop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:120;padding:18px}
+.cancel-pop.show{display:flex}
+.cancel-card{background:linear-gradient(160deg,#241407,#140b04);border:1px solid rgba(255,77,46,.55);border-radius:22px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.65);animation:cancelIn .45s cubic-bezier(.2,1.4,.4,1)}
+.cancel-card .x{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:900;color:#fff;background:linear-gradient(92deg,#ffb51e,#ff4d2e)}
+.cancel-card h3{margin:0 0 8px;font-size:1.35rem}
+.cancel-card p{color:var(--muted);margin:0;line-height:1.5}
+@keyframes cancelIn{from{opacity:0;transform:scale(.85) translateY(18px)}to{opacity:1;transform:none}}
 .track-steps{display:flex;justify-content:space-between;gap:6px;margin:16px 0}
 .track-step{flex:1;text-align:center;font-size:.72rem;color:var(--muted)}
 .track-step i{display:block;width:14px;height:14px;border-radius:50%;background:#3a2a18;margin:0 auto 6px}
@@ -669,6 +677,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   <p style="text-align:center;color:var(--muted);margin:0">Estimated delivery time</p>
   <div class="countdown" id="trackCountdown">45:00</div>
   <p id="trackStatus" style="text-align:center;font-weight:800"></p>
+  <p id="trackReason" style="text-align:center;color:#ffb3a7;font-size:.88rem"></p>
   <p style="text-align:center;color:var(--muted);font-size:.82rem">Average delivery time is 45 minutes. This page updates automatically when the restaurant updates your order.</p>
   <div class="order-actions">
     <button class="btn btn-fire" id="anotherOrderBtn" type="button">Place Another Order</button>
@@ -710,6 +719,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
  </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="cancel-pop" id="cancelPop"><div class="cancel-card"><div class="x">×</div><h3>Your order has been cancelled</h3><p id="cancelPopText">Sorry, the restaurant cancelled this order.</p></div></div>
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-label="Admin panel">
  <div class="sheet">
   <button class="close" data-close type="button" aria-label="Close">×</button>
@@ -1178,12 +1188,21 @@ function showTrack(order){
   localStorage.setItem("wc_last_order",JSON.stringify(order));
   const started=new Date(order.time).getTime()||Date.now();
   const steps=["New","Preparing","On the way","Delivered"];
-  const paint=(status)=>{
+  let cancelShown=false;
+  const paint=(status,reason)=>{
     const idx=Math.max(0,steps.indexOf(status));
-    document.querySelectorAll(".track-step").forEach((el,i)=>el.classList.toggle("on",i<=idx));
+    document.querySelectorAll(".track-step").forEach((el,i)=>el.classList.toggle("on",status!=="Cancelled"&&i<=idx));
     $("trackStatus").textContent=status==="Cancelled"?"Order cancelled":status==="Delivered"?"Delivered. Enjoy your meal!":"Status: "+status;
+    $("trackReason").textContent=(status==="Cancelled"&&reason)?"Reason: "+reason:"";
+    if(status==="Cancelled"||status==="Delivered"){clearInterval(trackTimer)}
+    if(status==="Cancelled"&&!cancelShown){
+      cancelShown=true;
+      $("cancelPopText").textContent=reason?("Reason: "+reason):"Sorry, the restaurant cancelled this order.";
+      $("cancelPop").classList.add("show");
+      setTimeout(()=>$("cancelPop").classList.remove("show"),5000);
+    }
   };
-  paint(order.status||"New");
+  paint(order.status||"New",order.cancelReason||"");
   clearInterval(trackTimer);clearInterval(trackPoll);
   const tick=()=>{
     const left=Math.max(0,started+45*60*1000-Date.now());
@@ -1193,7 +1212,7 @@ function showTrack(order){
   const poll=async()=>{
     try{
       const r=await fetch("/api/orders?id="+encodeURIComponent(order.id)+"&t="+Date.now(),{cache:"no-store"});
-      const d=await r.json();if(r.ok&&d.order)paint(d.order.status);
+      const d=await r.json();if(r.ok&&d.order)paint(d.order.status,d.order.cancelReason||"");
     }catch(e){}
   };
   trackPoll=setInterval(poll,10000);
@@ -1224,9 +1243,15 @@ async function renderAdmin(){
     const data=await r.json();
     if(!r.ok)throw new Error(data.error||"Could not load orders");
     const orders=data.orders||[];
-    $("adminOrders").innerHTML=orders.length?orders.map(o=>'<div class="admin-order"><b>'+o.id+' · '+money(o.total)+'</b><p>'+o.item+'\n'+o.name+' · '+o.phone+'\n'+o.address+(o.location?'\n'+o.location:'')+(o.note?'\nNote: '+o.note:'')+'\n'+new Date(o.time).toLocaleString()+'</p><select data-order-id="'+o.id+'">'+["New","Preparing","On the way","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>').join(""):'<p style="color:var(--muted);margin-top:14px">No website orders yet.</p>';
+    $("adminOrders").innerHTML=orders.length?orders.map(o=>'<div class="admin-order"><b>'+o.id+' · '+money(o.total)+'</b><p>'+o.item+'\n'+o.name+' · '+o.phone+'\n'+o.address+(o.location?'\n'+o.location:'')+(o.note?'\nNote: '+o.note:'')+(o.cancelReason?'\nCancel reason: '+o.cancelReason:'')+'\n'+new Date(o.time).toLocaleString()+'</p><select data-order-id="'+o.id+'">'+["New","Preparing","On the way","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>').join(""):'<p style="color:var(--muted);margin-top:14px">No website orders yet.</p>';
     document.querySelectorAll("[data-order-id]").forEach(sel=>sel.onchange=async()=>{
-      await fetch("/api/orders",{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-password":sessionStorage.getItem("wc_admin_pass")||""},body:JSON.stringify({id:sel.dataset.orderId,status:sel.value})});
+      let reason="";
+      if(sel.value==="Cancelled"){
+        reason=prompt("Reason for cancelling order "+sel.dataset.orderId+" (customer will see this):","")||"";
+        if(!reason.trim()){alert("Please type a reason to cancel this order.");loadOrders();return}
+      }
+      await fetch("/api/orders",{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-password":sessionStorage.getItem("wc_admin_pass")||""},body:JSON.stringify({id:sel.dataset.orderId,status:sel.value,reason:reason})});
+      loadOrders();
     });
   }catch(err){
     $("adminOrders").innerHTML='<p style="color:#ffb3a7;margin-top:14px">Could not load orders. Check login and refresh.</p>';
@@ -1311,7 +1336,7 @@ async function refreshTracked(){
     try{
       const r=await fetch("/api/orders?id="+encodeURIComponent(o.id)+"&t="+now,{cache:"no-store"});
       const d=await r.json();
-      if(r.ok&&d.order){o.status=d.order.status;o.item=d.order.item;o.total=d.order.total;changed=true;
+      if(r.ok&&d.order){o.status=d.order.status;o.item=d.order.item;o.total=d.order.total;o.cancelReason=d.order.cancelReason||"";changed=true;
         if((o.status==="Delivered"||o.status==="Cancelled")&&!o.doneAt)o.doneAt=now;}
     }catch(e){}
   }
@@ -1325,7 +1350,7 @@ async function renderMyOrders(){
   box.innerHTML=list.length?"":'<p style="color:var(--muted)">No orders yet. Place an order and it will appear here with its timer.</p>';
   list.forEach(o=>{
     const row=document.createElement("div");row.className="track-row";
-    row.innerHTML="<div><b>"+o.id+"</b><br><small>"+o.item+"</small><br><small>Status: "+o.status+"</small></div><div style='text-align:right'><b>"+remainingText(o.time)+"</b><br><small>"+money(o.total)+"</small></div>";
+    row.innerHTML="<div><b>"+o.id+"</b><br><small>"+o.item+"</small><br><small>Status: "+o.status+"</small>"+(o.status==="Cancelled"&&o.cancelReason?"<br><small style='color:#ffb3a7'>Reason: "+o.cancelReason+"</small>":"")+"</div><div style='text-align:right'><b>"+remainingText(o.time)+"</b><br><small>"+money(o.total)+"</small></div>";
     row.onclick=()=>{$("trackListModal").classList.remove("open");showTrack(o)};
     box.appendChild(row);
   });

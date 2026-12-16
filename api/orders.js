@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       if (!/^WC-\d+$/.test(id)) return send(res, 400, { error: "Invalid order id." });
       const order = await readOrder("orders/" + id + ".json");
       if (!order) return send(res, 404, { error: "Order not found." });
-      return send(res, 200, { order: { id: order.id, item: order.item, total: order.total, status: order.status, time: order.time } });
+      return send(res, 200, { order: { id: order.id, item: order.item, total: order.total, status: order.status, time: order.time, cancelReason: order.cancelReason || "" } });
     }
     if (!isAdmin(req)) return send(res, 401, { error: "Unauthorized" });
 
@@ -80,6 +80,7 @@ export default async function handler(req, res) {
       const order = await readOrder("orders/" + id + ".json");
       if (!order) return send(res, 404, { error: "Order not found." });
       order.status = status;
+      if (status === "Cancelled") order.cancelReason = String(b.reason || "").trim().slice(0, 300);
       await put("orders/" + id + ".json", JSON.stringify(order), {
         access: "private",
         contentType: "application/json",
