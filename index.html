@@ -843,6 +843,15 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
  </div>
 </div>
 
+<div id="reviewPop" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:18px">
+  <div style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;max-width:420px;width:100%;padding:28px;text-align:center;box-shadow:var(--shadow)">
+    <div style="font-size:3.4rem;animation:wcBounce 1s ease infinite alternate">🍔🎉</div><h3 style="margin:8px 0;font-size:1.9rem">Enjoy your meal!</h3>
+    <p style="color:var(--muted)">Your order is delivered. How was your food? Tap the stars — it opens Wake &amp; Crave official Google reviews, so your rating counts for real.</p>
+    <div class="star-row" id="starRow"><button data-s="1">★</button><button data-s="2">★</button><button data-s="3">★</button><button data-s="4">★</button><button data-s="5">★</button></div>
+    <button class="btn btn-fire" id="reviewGo" type="button" style="width:100%;justify-content:center">Submit review on Google</button>
+    <button class="btn btn-ghost" id="reviewClose" type="button" style="width:100%;justify-content:center;margin-top:8px">Maybe later</button>
+  </div>
+</div>
 <script>
 "use strict";
 const WA="https://wa.me/923472507845?text=";
@@ -1737,14 +1746,5 @@ window.wcOrderSound=function(){
 if($("cartAddMore"))$("cartAddMore").onclick=()=>{$("cartModal").classList.remove("open");document.getElementById("menu").scrollIntoView({behavior:"smooth"})};
 </script>
 
-<div id="reviewPop" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:18px">
-  <div style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;max-width:420px;width:100%;padding:28px;text-align:center;box-shadow:var(--shadow)">
-    <div style="font-size:3.4rem;animation:wcBounce 1s ease infinite alternate">🍔🎉</div><h3 style="margin:8px 0;font-size:1.9rem">Enjoy your meal!</h3>
-    <p style="color:var(--muted)">Your order is delivered. How was your food? Tap the stars — it opens Wake &amp; Crave official Google reviews, so your rating counts for real.</p>
-    <div class="star-row" id="starRow"><button data-s="1">★</button><button data-s="2">★</button><button data-s="3">★</button><button data-s="4">★</button><button data-s="5">★</button></div>
-    <button class="btn btn-fire" id="reviewGo" type="button" style="width:100%;justify-content:center">Submit review on Google</button>
-    <button class="btn btn-ghost" id="reviewClose" type="button" style="width:100%;justify-content:center;margin-top:8px">Maybe later</button>
-  </div>
-</div>
 </body>
 </html>
