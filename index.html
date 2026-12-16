@@ -639,7 +639,7 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
       <div class="review-card"><div class="stars">★★★★★</div><p>“Deals are proper value for money. Burgers taste fresh, not like a random fast-food place.”</p><strong>Google review</strong></div>
       <div class="review-card"><div class="stars">★★★★☆</div><p>“Ordered at 1 AM, still got hot fries and a juicy burger. This is my regular spot now.”</p><strong>Google review</strong></div>
     </div>
-    <p style="margin-top:20px"><a class="btn btn-fire" href="https://www.google.com/maps/search/?api=1&query=Wake+%26+Crave+Karachi" target="_blank" rel="noopener">★ Read &amp; write Google reviews</a></p>
+    <p style="margin-top:20px"><a class="btn btn-fire" href="https://www.google.com/maps/place/Wake+%26+Crave/@24.9603187,67.1683617,17z/data=!4m8!3m7!1s0x3eb33948ff3628db:0xe0d243a714005b89!8m2!3d24.9603187!4d67.1683617!9m1!1b1!16s%2Fg%2F11vcvn87sp" target="_blank" rel="noopener">★ Read &amp; write Google reviews</a></p>
   </div>
 </section>
 <section class="section" id="visit">
@@ -848,7 +848,8 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
     <div style="font-size:3.4rem;animation:wcBounce 1s ease infinite alternate">🍔🎉</div><h3 style="margin:8px 0;font-size:1.9rem">Enjoy your meal!</h3>
     <p style="color:var(--muted)">Your order is delivered. How was your food? Tap the stars — it opens Wake &amp; Crave official Google reviews, so your rating counts for real.</p>
     <div class="star-row" id="starRow"><button data-s="1">★</button><button data-s="2">★</button><button data-s="3">★</button><button data-s="4">★</button><button data-s="5">★</button></div>
-    <button class="btn btn-fire" id="reviewGo" type="button" style="width:100%;justify-content:center">Submit review on Google</button>
+    <textarea id="reviewDraft" rows="3" style="width:100%;border-radius:12px;padding:10px;margin:6px 0 10px">Amazing taste! Fresh, hot and full of flavour. Best late-night fast food near Saadi Town. Highly recommended!</textarea>
+    <button class="btn btn-fire" id="reviewGo" type="button" style="width:100%;justify-content:center">Copy draft &amp; write review on Google</button>
     <button class="btn btn-ghost" id="reviewClose" type="button" style="width:100%;justify-content:center;margin-top:8px">Maybe later</button>
   </div>
 </div>
@@ -1722,7 +1723,8 @@ if($("dealAdd")){
   window.wcShowReview=function(orderId){const k="wc_review_"+(orderId||"x");if(localStorage.getItem(k))return;localStorage.setItem(k,"1");pop.style.display="flex";const tm=$("trackModal");if(tm)tm.classList.remove("open")};
   $("reviewClose").onclick=()=>{pop.style.display="none"};
   $("reviewGo").onclick=()=>{
-    window.open("https://www.google.com/maps/search/?api=1&query=Wake+%26+Crave+Karachi","_blank");
+    const draft=$("reviewDraft");if(draft&&navigator.clipboard)navigator.clipboard.writeText(draft.value).catch(()=>{});
+    window.open("https://www.google.com/maps/place/Wake+%26+Crave/@24.9603187,67.1683617,17z/data=!4m8!3m7!1s0x3eb33948ff3628db:0xe0d243a714005b89!8m2!3d24.9603187!4d67.1683617!9m1!1b1!16s%2Fg%2F11vcvn87sp","_blank");
     pop.querySelector("h3").textContent="Thank you for your review! ❤️";
     pop.querySelector("p").textContent="Your review helps Wake & Crave grow. See you again soon!";
     $("reviewGo").textContent="✓ Review done — Thank you";
