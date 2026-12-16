@@ -743,16 +743,26 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <button class="btn btn-fire" id="adminLoginBtn" type="button" style="width:100%;justify-content:center;margin-top:8px">Login</button>
   </div>
   <div id="adminPanel" style="display:none">
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0">
+      <button class="btn btn-fire" data-admin-tab="orders" type="button">Orders</button>
+      <button class="btn btn-ghost" data-admin-tab="menu" type="button">Menu &amp; Prices</button>
+      <button class="btn btn-ghost" data-admin-tab="settings" type="button">Settings</button>
+    </div>
+    <div data-admin-sec="orders">
     <p style="color:var(--muted)">Live website orders from all devices. New orders appear here automatically.</p>
     <button class="btn btn-ghost" id="adminRefresh" type="button" style="margin-top:12px">Refresh Orders</button><div id="adminOrders"></div>
-    <h4 style="margin:22px 0 4px">Menu &amp; Prices</h4>
+    </div>
+    <div data-admin-sec="menu" style="display:none">
+    <h4 style="margin:14px 0 4px">Menu &amp; Prices</h4>
     <p style="color:var(--muted);font-size:.85rem">Edit any name, description or price. Add or delete items. Save — customer website updates immediately.</p>
     <label>Category</label><select id="edCat"></select>
     <div id="menuEditor"></div>
     <button class="btn btn-ghost" id="edAdd" type="button" style="margin-top:10px">+ Add Item</button>
     <p class="form-msg" id="edMsg"></p>
     <button class="btn btn-fire" id="edSave" type="button" style="width:100%;justify-content:center;margin-top:8px">Save Menu</button>
-    <h4 style="margin:22px 0 4px">Restaurant Settings</h4>
+    </div>
+    <div data-admin-sec="settings" style="display:none">
+    <h4 style="margin:14px 0 4px">Restaurant Settings</h4>
     <p style="color:var(--muted);font-size:.85rem">Changes apply to the customer website immediately.</p>
     <div class="cfg-grid">
       <div><label>Delivery time (minutes)</label><input id="cfgMinutes" type="number" min="5" max="180"></div>
@@ -763,6 +773,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <label>Announcement bar (optional)</label><input id="cfgAnnounce" placeholder="Example: Free delivery tonight till 1 AM">
     <p class="form-msg" id="cfgMsg"></p>
     <button class="btn btn-fire" id="cfgSave" type="button" style="width:100%;justify-content:center;margin-top:8px">Save Settings</button>
+    </div>
     <button class="btn btn-ghost" id="adminLogout" type="button" style="margin-top:18px">Logout</button>
   </div>
  </div>
@@ -1538,6 +1549,13 @@ if($("edCat")){
     }
   }catch(e){}
 })();
+
+document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-admin-tab]").forEach(x=>x.className="btn "+(x===b?"btn-fire":"btn-ghost"));
+  document.querySelectorAll("[data-admin-sec]").forEach(s=>s.style.display=s.dataset.adminSec===b.dataset.adminTab?"block":"none");
+  if(b.dataset.adminTab==="menu")renderEditor();
+  if(b.dataset.adminTab==="settings")fillConfigForm();
+});
 </script>
 </body>
 </html>
