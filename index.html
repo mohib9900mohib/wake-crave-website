@@ -1002,8 +1002,6 @@ let MENU={
 "Platters & Add-Ons":{note:"Classic platters served with Afghani rice.",items:[
  ["Classic Platter 1 (2 to 3 Persons)","Afghani rice, Tikka Leg, Malai Boti, Reshmi Kabab, Seekh Kabab.","Rs 1,499"],
  ["Classic Platter 2 (3 to 4 Persons)","Afghani Rice, Malai Boti, Tikka Boti, Turkish Kabab, Reshmi Kabab, Seekh Kabab, BBQ Sauce.","Rs 2,199"],
- ["Soft Drink","345ml Rs 100 · 0.5 Ltr Rs 150 · 1 Ltr Rs 200 · 1.5 Ltr Rs 250.","Rs 100+"],
- ["Mineral Water","Small Rs 70 · Large Rs 120.","Rs 70+"],
  ["Extra Cheese Slice","","Rs 60"],["Dip Sauce","","Rs 60"],["Dinner Roll","","Rs 60"],["Mayo Garlic","","Rs 60"]]}
 };
 
@@ -1256,6 +1254,15 @@ function openOrder(name,priceText){openOrderReset();
 
   const prices=(String(priceText).replace(/,/g,"").match(/\d+/g)||[]).map(Number);
   const vBox=$("variantBox");vBox.style.display="none";
+  if(!singlePizza&&/dip sauce|mayo garlic/i.test(name)){
+    const flavours=["Garlic Mayo","Mint Chutney","Chilli Sauce","BBQ Sauce"];
+    vBox.style.display="block";$("variantLabel").textContent="Choose sauce flavour";
+    curOrder.variant=flavours[0];curOrder.price=60;
+    const vg=$("variantGrid");
+    const drawS=()=>{vg.innerHTML="";flavours.forEach(f=>vg.appendChild(choiceBtn(f,money(60),curOrder.variant===f,()=>{curOrder.variant=f;curOrder.price=60;drawS();refreshOrder()})))};
+    drawS();
+    $("ordDesc").textContent="First choose your sauce flavour, then quantity and your details.";
+  }
   if(!singlePizza&&prices.length>1){
     const n=name.toLowerCase();
     let labels=null,title="Choose size";
@@ -1552,7 +1559,7 @@ document.querySelectorAll(".item,.deal").forEach(card=>{
     const priceText=(card.querySelector(".price")||{}).textContent||"";
     const prices=(String(priceText).replace(/,/g,"").match(/\d+/g)||[]).map(Number);
     if(b.dataset.inCart){renderCart();$("cartModal").classList.add("open");return}
-    if(/pizza/i.test(name)&&!/deal|fries/i.test(name)||prices.length>1){openOrder(name,priceText);toast("Choose options, then Add to Cart")}
+    if(/dip sauce|mayo garlic/i.test(name)||/pizza/i.test(name)&&!/deal|fries/i.test(name)||prices.length>1){openOrder(name,priceText);toast("Choose options, then Add to Cart")}
     else{addToCart(name,parsePrice(priceText),1);b.textContent="Go to Cart";b.dataset.inCart="1"}
   };
   orderBtn.parentNode.insertBefore(b,orderBtn.nextSibling);
