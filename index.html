@@ -445,7 +445,6 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <div class="nav-actions">
       <button class="btn btn-ghost" id="trackBtn" type="button">Track Order</button>
       <button class="btn btn-ghost" id="cartBtn" type="button">Cart <span class="cart-badge" id="cartCount">0</span></button>
-      <a class="btn btn-wa" href="https://wa.me/923472507845?text=Assalamualaikum%20Wake%20%26%20Crave%2C%20I%20want%20to%20order" target="_blank" rel="noopener"><span class="wa-long">Order on </span>WhatsApp</a>
     </div>
   </div>
 </header>
@@ -463,7 +462,6 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <div class="hero-ctas">
       <a class="btn btn-wa" href="https://wa.me/923472507845?text=Assalamualaikum%20Wake%20%26%20Crave%2C%20I%20want%20to%20order" target="_blank" rel="noopener">Order on WhatsApp</a>
       <a class="btn btn-fire" href="#menu">Explore the menu</a>
-      <button class="btn btn-ghost" id="trackBtnHero" type="button">Track Order</button>
     </div>
     <div class="hero-chips">
       <span class="chip">Zingato Burger <b>Rs 500</b></span>
@@ -1339,7 +1337,7 @@ function openTrackList(){
   clearInterval(trackListTimer);trackListTimer=setInterval(()=>{if($("trackListModal").classList.contains("open"))renderMyOrders()},15000);
 }
 $("trackBtn").onclick=openTrackList;
-$("trackBtnHero").onclick=openTrackList;
+
 $("myOrdersBtn").onclick=openTrackList;
 $("anotherOrderBtn").onclick=()=>{$("trackModal").classList.remove("open");document.getElementById("menu").scrollIntoView({behavior:"smooth"})};
 $("trackLookupBtn").onclick=async()=>{
