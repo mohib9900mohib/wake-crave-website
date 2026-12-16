@@ -1,0 +1,23 @@
+name: Unzip assets
+on:
+  push:
+    paths:
+      - 'assets-upload.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip assets and commit
+        run: |
+          if [ ! -f assets-upload.zip ]; then echo "no zip, nothing to do"; exit 0; fi
+          unzip -o -q assets-upload.zip
+          rm assets-upload.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git add -u assets-upload.zip || true
+          git commit -m "Add external assets for faster loading"
+          git push
