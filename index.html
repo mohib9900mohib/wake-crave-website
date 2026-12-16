@@ -1322,7 +1322,7 @@ function showTrack(order){
       const d=await r.json();if(r.ok&&d.order)paint(d.order.status,d.order.cancelReason||"");
     }catch(e){}
   };
-  trackPoll=setInterval(poll,10000);
+  trackPoll=setInterval(poll,15000);
 }
 $("websiteOrder").onclick=async()=>{
   await loadConfig();
