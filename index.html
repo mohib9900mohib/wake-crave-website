@@ -1142,7 +1142,7 @@ function refreshOrder(){
   const sub=curOrder.price*curOrder.qty,del=WC_CFG.deliveryCharge||0;
   $("ordBreakdown").textContent=money(sub)+" + Delivery "+money(del)+" = Total";
   $("ordTotal").textContent=money(sub+del);
-  $("whatsOrder").href=orderLink(orderSummary());
+  $("whatsOrder").href=orderLink(orderSummary()+"\nDelivery charges: "+money(del)+"\nTotal: "+money(sub+del));
 }
 function choiceBtn(label,sub,active,fn){
   const b=document.createElement("button");b.type="button";b.className="choice"+(active?" active":"");
