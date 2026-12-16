@@ -757,7 +757,11 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <p style="color:var(--muted);font-size:.85rem">Edit any name, description or price. Add or delete items. Save — customer website updates immediately.</p>
     <label>Category</label><select id="edCat"></select>
     <div id="menuEditor"></div>
-    <button class="btn btn-ghost" id="edAdd" type="button" style="margin-top:10px">+ Add Item</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn btn-fire" id="edAdd" type="button">＋ Add Item in this Category</button>
+      <button class="btn btn-ghost" id="edNewCat" type="button">＋ New Category</button>
+      <button class="btn btn-ghost" id="edDelCat" type="button">Delete Category</button>
+    </div>
     <p class="form-msg" id="edMsg"></p>
     <button class="btn btn-fire" id="edSave" type="button" style="width:100%;justify-content:center;margin-top:8px">Save Menu</button>
     </div>
@@ -1556,6 +1560,23 @@ document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>{
   if(b.dataset.adminTab==="menu")renderEditor();
   if(b.dataset.adminTab==="settings")fillConfigForm();
 });
+
+if($("edNewCat")){
+  $("edNewCat").onclick=()=>{
+    const name=(prompt("New category name (example: BBQ Specials):","")||"").trim();
+    if(!name)return;
+    if(MENU[name]){alert("This category already exists.");return}
+    MENU[name]={note:"",items:[["New Item","","Rs 0"]]};
+    edCatName=name;renderEditor();
+    $("edMsg").textContent="Category created. Edit the item, then tap Save Menu.";
+  };
+  $("edDelCat").onclick=()=>{
+    if(Object.keys(MENU).length<=1){alert("At least one category must stay.");return}
+    if(!confirm("Delete category "+edCatName+" and all its items?"))return;
+    delete MENU[edCatName];edCatName=Object.keys(MENU)[0];renderEditor();
+    $("edMsg").textContent="Category deleted. Tap Save Menu to apply on the website.";
+  };
+}
 </script>
 </body>
 </html>
