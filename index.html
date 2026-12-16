@@ -468,7 +468,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 </header>
 
 <div class="announce" id="announceBar"></div>
-<aside class="side-panel" id="sidePanel"><button id="sideClose" type="button" style="text-align:right;border:none;font-size:1.3rem">×</button><a href="#hottest">Hottest</a><a href="#menu">Menu</a><a href="#deals">Deals</a><a href="#visit">Visit</a><button class="admin-link" id="adminBtn" type="button">Admin Login</button></aside>
+<aside class="side-panel" id="sidePanel"><button id="sideClose" type="button" style="text-align:right;border:none;font-size:1.3rem">×</button><button class="admin-link" id="adminBtn" type="button">Admin Login</button></aside>
 <main id="top">
 <!-- HERO : generated ingredient video -->
 <section class="hero">
@@ -656,7 +656,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   </div>
   <label>Quantity</label>
   <div class="qty-row"><button id="qtyMinus" type="button">−</button><b id="qtyVal">1</b><button id="qtyPlus" type="button">+</button></div>
-  <div class="total-line"><span>Total</span><b id="ordTotal">Rs 0</b></div>
+  <div class="total-line"><span id="ordBreakdown">Item</span><b id="ordTotal">Rs 0</b></div>
   <label>Your name</label><input id="custName" autocomplete="name" placeholder="Full name">
   <label>Phone number</label><input id="custPhone" autocomplete="tel" inputmode="tel" placeholder="03XX-XXXXXXX">
   <label>Delivery address</label><textarea id="custAddress" placeholder="House / flat, street, area, nearest landmark"></textarea>
@@ -717,7 +717,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   <h3>Your Cart</h3>
   <p style="color:var(--muted);font-size:.85rem">Your cart is saved on this device for 2 hours.</p>
   <div id="cartItems"></div>
-  <div class="total-line"><span>Subtotal</span><b id="cartTotal">Rs 0</b></div>
+  <div class="total-line"><span id="cartBreakdown">Subtotal</span><b id="cartTotal">Rs 0</b></div>
   <label>Your name</label><input id="cartName" autocomplete="name" placeholder="Full name">
   <label>Phone number</label><input id="cartPhone" autocomplete="tel" inputmode="tel" placeholder="03XX-XXXXXXX">
   <label>Delivery address</label><textarea id="cartAddress" placeholder="House / flat, street, area, nearest landmark"></textarea>
@@ -745,6 +745,13 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   <div id="adminPanel" style="display:none">
     <p style="color:var(--muted)">Live website orders from all devices. New orders appear here automatically.</p>
     <button class="btn btn-ghost" id="adminRefresh" type="button" style="margin-top:12px">Refresh Orders</button><div id="adminOrders"></div>
+    <h4 style="margin:22px 0 4px">Menu &amp; Prices</h4>
+    <p style="color:var(--muted);font-size:.85rem">Edit any name, description or price. Add or delete items. Save — customer website updates immediately.</p>
+    <label>Category</label><select id="edCat"></select>
+    <div id="menuEditor"></div>
+    <button class="btn btn-ghost" id="edAdd" type="button" style="margin-top:10px">+ Add Item</button>
+    <p class="form-msg" id="edMsg"></p>
+    <button class="btn btn-fire" id="edSave" type="button" style="width:100%;justify-content:center;margin-top:8px">Save Menu</button>
     <h4 style="margin:22px 0 4px">Restaurant Settings</h4>
     <p style="color:var(--muted);font-size:.85rem">Changes apply to the customer website immediately.</p>
     <div class="cfg-grid">
@@ -844,7 +851,7 @@ window.addEventListener("resize",updateScroll);
 updateScroll();
 
 /* ---------- full menu (updated menu prices) ---------- */
-const MENU={
+let MENU={
 "Burgatoes":{note:"All Burgatoes served with fries. Prices: Regular / Double patty with cheese.",items:[
  ["Chicken & Crunch","","Rs 360 / 550"],["Junior Zinger","","Rs 380 / 600"],["Signature Chicken","","Rs 430 / 600"],
  ["Dangerous Chicken","","Rs 480 / 650"],["Melted Chicken Smash","","Rs 650 / 850"],["Zingato (Crispy Zinger)","The signature crispy Zinger.","Rs 500 / 750"],
@@ -1035,7 +1042,7 @@ function itemImage(name,cat){
   return "";
 }
 const tabsEl=document.getElementById("tabs"),gridEl=document.getElementById("menuGrid"),noteEl=document.getElementById("menuNote");
-const cats=Object.keys(MENU);
+let cats=Object.keys(MENU);
 tabsEl.innerHTML=cats.map((c,i)=>`<button class="tab" role="tab" data-cat="${c}">${c}</button>`).join("");
 function showCat(cat){
   tabsEl.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.cat===cat));
@@ -1051,7 +1058,7 @@ tabsEl.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)showCa
 showCat("Burgatoes");
 
 /* ---------- deals ---------- */
-const DEALS=[
+let DEALS=[
  ["Fast Food","Deal 1","Zingato Burger, Fries, 345ml Drink","Rs 550"],
  ["Fast Food","Deal 2","Zingato Burger, Club Sandwich, Fries, 345ml Drink","Rs 1,000"],
  ["Fast Food","Deal 3","(2) Signature Chk. Burger, Zingato Burger, Fries, 345ml Drink","Rs 1,200"],
@@ -1119,6 +1126,7 @@ document.getElementById("galleryGrid").innerHTML=GALLERY.map(([img,name,price])=
 /* ---------- website ordering + WhatsApp + admin ---------- */
 const REG_FLAVORS=["Tikka","Afghani","Fajita","Creamy","Creamy Tikka","Margherita Lover","Vegetable Lover","Supreme","Chicken Pepperoni","Beef Pepperoni"];
 const SIG_FLAVORS=["Border Cheesy","Siracha Spice Lover","Kabab Loaded Crust","Calozone"];
+let WC_CFG={deliveryMinutes:45,deliveryCharge:150,isOpen:true,announcement:"",minOrder:0};
 let curOrder={name:"",price:0,flavor:"",size:"",variant:"",qty:1,isPizza:false};
 const $=id=>document.getElementById(id);
 const money=n=>"Rs "+n.toLocaleString("en-PK");
@@ -1131,7 +1139,9 @@ function orderSummary(){
 }
 function refreshOrder(){
   $("qtyVal").textContent=curOrder.qty;
-  $("ordTotal").textContent=money(curOrder.price*curOrder.qty);
+  const sub=curOrder.price*curOrder.qty,del=WC_CFG.deliveryCharge||0;
+  $("ordBreakdown").textContent=money(sub)+" + Delivery "+money(del)+" = Total";
+  $("ordTotal").textContent=money(sub+del);
   $("whatsOrder").href=orderLink(orderSummary());
 }
 function choiceBtn(label,sub,active,fn){
@@ -1247,7 +1257,7 @@ $("websiteOrder").onclick=async()=>{
   if(!name||phone.replace(/\D/g,"").length<10||address.length<10){
     $("formMsg").textContent="Please add your name, proper phone number and full delivery address.";return;
   }
-  let order={id:"WC-"+Date.now().toString().slice(-6),item:orderSummary(),total:curOrder.price*curOrder.qty,name:name,phone:phone,address:address,location:$("custLocation").value.trim(),note:$("custNote").value.trim(),status:"New",time:new Date().toLocaleString()};
+  let order={id:"WC-"+Date.now().toString().slice(-6),item:orderSummary()+"\nDelivery charges — "+money(WC_CFG.deliveryCharge||0),total:curOrder.price*curOrder.qty+(WC_CFG.deliveryCharge||0),name:name,phone:phone,address:address,location:$("custLocation").value.trim(),note:$("custNote").value.trim(),status:"New",time:new Date().toLocaleString()};
   $("formMsg").textContent="Placing your order…";
   try{
     const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(order)});
@@ -1297,7 +1307,7 @@ $("adminBtn").onclick=()=>{
   const logged=sessionStorage.getItem("wc_admin")==="1"&&!!sessionStorage.getItem("wc_admin_pass");
   $("adminLogin").style.display=logged?"none":"block";
   $("adminPanel").style.display=logged?"block":"none";
-  if(logged){renderAdmin();fillConfigForm();startAdminAuto()}
+  if(logged){renderAdmin();fillConfigForm();startAdminAuto();renderEditor()}
 };
 $("adminLoginBtn").onclick=async()=>{
   if($("adminUser").value.trim()!=="admin"){$("adminMsg").textContent="Wrong username or password.";return}
@@ -1305,7 +1315,7 @@ $("adminLoginBtn").onclick=async()=>{
   const r=await fetch("/api/orders?t="+Date.now(),{cache:"no-store",headers:{"x-admin-password":pass}});
   if(r.ok){
     sessionStorage.setItem("wc_admin","1");sessionStorage.setItem("wc_admin_pass",pass);
-    $("adminLogin").style.display="none";$("adminPanel").style.display="block";renderAdmin();fillConfigForm();startAdminAuto();
+    $("adminLogin").style.display="none";$("adminPanel").style.display="block";renderAdmin();fillConfigForm();startAdminAuto();renderEditor();
   }else $("adminMsg").textContent="Wrong username or password.";
 };
 $("adminRefresh").onclick=renderAdmin;
@@ -1340,9 +1350,10 @@ function renderCart(){
     del.onclick=()=>{items.splice(idx,1);saveCart(items);renderCart()};
     q.append(minus,val,plus,del);row.appendChild(q);box.appendChild(row);
   });
-  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
-  $("cartTotal").textContent=money(total);
-  $("cartWhatsBtn").href=orderLink(cartSummary(items)+"\nTotal: "+money(total));
+  const sub=items.reduce((s,i)=>s+i.price*i.qty,0),del=items.length?(WC_CFG.deliveryCharge||0):0;
+  $("cartBreakdown").textContent=money(sub)+" + Delivery "+money(del)+" = Total";
+  $("cartTotal").textContent=money(sub+del);
+  $("cartWhatsBtn").href=orderLink(cartSummary(items)+"\nDelivery charges: "+money(del)+"\nTotal: "+money(sub+del));
 }
 function loadTracked(){try{return JSON.parse(localStorage.getItem(TRACK_KEY)||"[]")}catch(e){return[]}}
 function saveTracked(list){localStorage.setItem(TRACK_KEY,JSON.stringify(list))}
@@ -1418,8 +1429,10 @@ $("cartOrderBtn").onclick=async()=>{
   const name=$("cartName").value.trim(),phone=$("cartPhone").value.trim(),address=$("cartAddress").value.trim();
   if(!items.length){$("cartMsg").textContent="Your cart is empty.";return}
   if(!name||phone.replace(/\D/g,"").length<10||address.length<10){$("cartMsg").textContent="Please add your name, proper phone number and full delivery address.";return}
-  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
-  let order={id:"WC-"+Date.now().toString().slice(-6),item:cartSummary(items),total:total,name:name,phone:phone,address:address,location:"",note:$("cartNote").value.trim(),status:"New",time:new Date().toISOString()};
+  const sub=items.reduce((s,i)=>s+i.price*i.qty,0);
+  if(WC_CFG.minOrder&&sub<WC_CFG.minOrder){$("cartMsg").textContent="Minimum order is "+money(WC_CFG.minOrder)+". Please add more items.";return}
+  const total=sub+(WC_CFG.deliveryCharge||0);
+  let order={id:"WC-"+Date.now().toString().slice(-6),item:cartSummary(items)+"\nDelivery charges — "+money(WC_CFG.deliveryCharge||0),total:total,name:name,phone:phone,address:address,location:"",note:$("cartNote").value.trim(),status:"New",time:new Date().toISOString()};
   $("cartMsg").textContent="Placing your order…";
   try{
     const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(order)});
@@ -1439,8 +1452,9 @@ document.querySelectorAll(".item,.deal").forEach(card=>{
     const name=((card.querySelector("h3")||{}).textContent||"Item").trim();
     const priceText=(card.querySelector(".price")||{}).textContent||"";
     const prices=(String(priceText).replace(/,/g,"").match(/\d+/g)||[]).map(Number);
+    if(b.dataset.inCart){renderCart();$("cartModal").classList.add("open");return}
     if(/pizza/i.test(name)&&!/deal|fries/i.test(name)||prices.length>1){openOrder(name,priceText);toast("Choose options, then Add to Cart")}
-    else addToCart(name,parsePrice(priceText),1);
+    else{addToCart(name,parsePrice(priceText),1);b.textContent="Go to Cart";b.dataset.inCart="1"}
   };
   orderBtn.parentNode.insertBefore(b,orderBtn.nextSibling);
 });
@@ -1450,7 +1464,6 @@ new MutationObserver(()=>ensureCartButtons()).observe(document.body,{childList:t
 paintCartCount();
 
 /* ---------- side panel, config, admin auto-refresh ---------- */
-let WC_CFG={deliveryMinutes:45,deliveryCharge:0,isOpen:true,announcement:"",minOrder:0};
 async function loadConfig(){
   try{const r=await fetch("/api/config?t="+Date.now(),{cache:"no-store"});const d=await r.json();if(d.config)WC_CFG=d.config}catch(e){}
   const bar=$("announceBar");
@@ -1481,6 +1494,43 @@ $("cfgSave").onclick=async()=>{
   $("cfgMsg").textContent=r.ok?"Settings saved. Customer website updated.":"Could not save. Please login again.";
   if(r.ok)loadConfig();
 };
+
+/* ---------- admin menu editor + live menu override ---------- */
+let edCatName="";
+function renderEditor(){
+  const sel=$("edCat");if(!sel)return;
+  if(!edCatName||!MENU[edCatName])edCatName=Object.keys(MENU)[0];
+  sel.innerHTML=Object.keys(MENU).map(c=>'<option '+(c===edCatName?"selected":"")+'>'+c+'</option>').join("");
+  const box=$("menuEditor");box.innerHTML="";
+  MENU[edCatName].items.forEach((it,idx)=>{
+    const row=document.createElement("div");row.style.cssText="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0";
+    row.innerHTML='<label>Item name</label><input data-f="0"><label>Description</label><input data-f="1"><label>Price</label><input data-f="2">';
+    row.querySelectorAll("input").forEach(inp=>{inp.value=it[Number(inp.dataset.f)]||"";inp.oninput=()=>{MENU[edCatName].items[idx][Number(inp.dataset.f)]=inp.value}});
+    const del=document.createElement("button");del.type="button";del.className="btn btn-ghost";del.textContent="Delete item";del.style.marginTop="8px";
+    del.onclick=()=>{MENU[edCatName].items.splice(idx,1);renderEditor()};
+    row.appendChild(del);box.appendChild(row);
+  });
+}
+if($("edCat")){
+  $("edCat").onchange=e=>{edCatName=e.target.value;renderEditor()};
+  $("edAdd").onclick=()=>{MENU[edCatName].items.push(["New Item","","Rs 0"]);renderEditor()};
+  $("edSave").onclick=async()=>{
+    $("edMsg").textContent="Saving menu…";
+    const r=await fetch("/api/menu",{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":sessionStorage.getItem("wc_admin_pass")||""},body:JSON.stringify({menu:MENU,deals:DEALS})});
+    $("edMsg").textContent=r.ok?"Menu saved. Customer website updated.":"Could not save menu. Please login again.";
+    if(r.ok){cats=Object.keys(MENU);tabsEl.innerHTML=cats.map(c=>'<button class="tab" role="tab" data-cat="'+c+'">'+c+'</button>').join("");showCat(edCatName)}
+  };
+}
+(async()=>{
+  try{
+    const r=await fetch("/api/menu?t="+Date.now(),{cache:"no-store"});const d=await r.json();
+    if(d.menu){MENU=d.menu;if(d.deals)DEALS=d.deals;
+      cats=Object.keys(MENU);
+      tabsEl.innerHTML=cats.map(c=>'<button class="tab" role="tab" data-cat="'+c+'">'+c+'</button>').join("");
+      showCat(cats.includes("Burgatoes")?"Burgatoes":cats[0]);showDeals("Fast Food");
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
