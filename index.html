@@ -707,6 +707,10 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
   <div id="successBox"></div>
   <div class="order-actions">
     <button class="btn btn-ghost" id="addToCartBtn" type="button">Add to Cart</button>
+    <div id="afterAddRow" style="display:none;gap:8px;margin-top:8px">
+      <button class="btn btn-ghost" id="addMoreBtn" type="button" style="flex:1;justify-content:center">＋ Add More Items</button>
+      <button class="btn btn-fire" id="goCartBtn" type="button" style="flex:1;justify-content:center">Go to Cart →</button>
+    </div>
     <button class="btn btn-fire" id="websiteOrder" type="button">Place Website Order</button>
     <a class="btn btn-wa" id="whatsOrder" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
   </div>
@@ -764,6 +768,7 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
   <label>Note (optional)</label><input id="cartNote" placeholder="Less spicy, extra sauce, etc.">
   <p class="form-msg" id="cartMsg"></p>
   <div class="order-actions">
+    <button class="btn btn-ghost" id="cartAddMore" type="button" style="width:100%;justify-content:center;margin-bottom:8px">＋ Add More Items</button>
     <button class="btn btn-fire" id="cartOrderBtn" type="button">Place Order</button>
     <a class="btn btn-wa" id="cartWhatsBtn" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
   </div>
@@ -1212,7 +1217,8 @@ function choiceBtn(label,sub,active,fn){
   const b=document.createElement("button");b.type="button";b.className="choice"+(active?" active":"");
   b.innerHTML=label+(sub?"<small>"+sub+"</small>":"");b.onclick=fn;return b;
 }
-function openOrder(name,priceText){
+function openOrderReset(){const r=$("afterAddRow");if(r)r.style.display="none";const b=$("addToCartBtn");if(b)b.textContent="Add to Cart"}
+function openOrder(name,priceText){openOrderReset();
   const signature=SIG_FLAVORS.some(f=>name.toLowerCase().includes(f.toLowerCase()))||name==="Calozone";
   const regular=name.toLowerCase().includes("regular pizza");
   const singlePizza=/pizza/i.test(name)&&!/deal|fries|joy|happiness/i.test(name);
@@ -1404,7 +1410,7 @@ function paintCartCount(){$("cartCount").textContent=loadCart().reduce((s,i)=>s+
 function addToCart(name,price,qty){
   const items=loadCart();const ex=items.find(i=>i.name===name&&i.price===price);
   if(ex)ex.qty=Math.min(20,ex.qty+qty);else items.push({name:name,price:price,qty:qty});
-  saveCart(items);toast("Added to cart: "+name);
+  saveCart(items);toast("✓ Item added to cart — "+name);
 }
 function cartSummary(items){return items.map(i=>i.name+" x"+i.qty+" — "+money(i.price*i.qty)).join("\n")}
 function renderCart(){
@@ -1493,7 +1499,10 @@ $("addToCartBtn").onclick=()=>{
   if(curOrder.isPizza)item=(curOrder.flavor||"Pizza")+" Pizza — "+(curOrder.size||"");
   else if(curOrder.variant)item=curOrder.name+" — "+curOrder.variant;
   addToCart(item,curOrder.price,curOrder.qty);
-  $("orderModal").classList.remove("open");renderCart();$("cartModal").classList.add("open");
+  $("addToCartBtn").textContent="✓ Added — Go to Cart";
+  const row=$("afterAddRow");row.style.display="flex";
+  $("addMoreBtn").onclick=()=>{$("orderModal").classList.remove("open");document.getElementById("menu").scrollIntoView({behavior:"smooth"})};
+  $("goCartBtn").onclick=()=>{$("orderModal").classList.remove("open");renderCart();$("cartModal").classList.add("open")};
 };
 $("cartOrderBtn").onclick=async()=>{
   await loadConfig();
@@ -1711,6 +1720,7 @@ window.wcOrderSound=function(){
   }catch(e){}
   let n=0;const t=document.title;const iv=setInterval(()=>{document.title=(n++%2?"🔔 NEW ORDER!":"Wake & Crave");if(n>8){clearInterval(iv);document.title=t}},600);
 };
+if($("cartAddMore"))$("cartAddMore").onclick=()=>{$("cartModal").classList.remove("open");document.getElementById("menu").scrollIntoView({behavior:"smooth"})};
 </script>
 
 <div id="reviewPop" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:18px">
