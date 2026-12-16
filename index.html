@@ -748,6 +748,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0">
       <button class="btn btn-fire" data-admin-tab="orders" type="button">Orders</button>
       <button class="btn btn-ghost" data-admin-tab="menu" type="button">Menu &amp; Prices</button>
+      <button class="btn btn-ghost" data-admin-tab="deals" type="button">Deals</button>
       <button class="btn btn-ghost" data-admin-tab="settings" type="button">Settings</button>
     </div>
     <div data-admin-sec="orders">
@@ -766,6 +767,14 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
     </div>
     <p class="form-msg" id="edMsg"></p>
     <button class="btn btn-fire" id="edSave" type="button" style="width:100%;justify-content:center;margin-top:8px">Save Menu</button>
+    </div>
+    <div data-admin-sec="deals" style="display:none">
+    <h4 style="margin:14px 0 4px">Deals</h4>
+    <p style="color:var(--muted);font-size:.85rem">Edit deal name, items included and price. Add or delete deals, then Save Deals.</p>
+    <div id="dealsEditor"></div>
+    <button class="btn btn-fire" id="dealAdd" type="button" style="margin-top:10px">＋ Add Deal</button>
+    <p class="form-msg" id="dealMsg"></p>
+    <button class="btn btn-fire" id="dealSave" type="button" style="width:100%;justify-content:center;margin-top:8px">Save Deals</button>
     </div>
     <div data-admin-sec="settings" style="display:none">
     <h4 style="margin:14px 0 4px">Restaurant Settings</h4>
@@ -1064,8 +1073,8 @@ tabsEl.innerHTML=cats.map((c,i)=>`<button class="tab" role="tab" data-cat="${c}"
 function showCat(cat){
   tabsEl.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.cat===cat));
   noteEl.textContent=MENU[cat].note;
-  gridEl.innerHTML=MENU[cat].items.map(([name,desc,price])=>{
-   const img=itemImage(name,cat);
+  gridEl.innerHTML=MENU[cat].items.map(([name,desc,price,customImg])=>{
+   const img=customImg||itemImage(name,cat);
    return `<article class="item">${img?`<img class="item-img" src="${img}" alt="${name}" loading="lazy">`:""}<h3>${name}</h3>${desc?`<p>${desc}</p>`:"<p></p>"}
     <div class="item-foot"><span class="price">${price}</span>
     <a class="order" href="${orderLink(name+" ("+price+")")}" target="_blank" rel="noopener">Order</a></div>
@@ -1528,8 +1537,36 @@ function renderEditor(){
   const box=$("menuEditor");box.innerHTML="";
   MENU[edCatName].items.forEach((it,idx)=>{
     const row=document.createElement("div");row.style.cssText="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0";
-    row.innerHTML='<label>Item name</label><input data-f="0"><label>Description</label><input data-f="1"><label>Price</label><input data-f="2">';
-    row.querySelectorAll("input").forEach(inp=>{inp.value=it[Number(inp.dataset.f)]||"";inp.oninput=()=>{MENU[edCatName].items[idx][Number(inp.dataset.f)]=inp.value}});
+    const curImg=it[3]||itemImage(it[0],edCatName);
+    row.innerHTML=(curImg?'<img src="'+curImg+'" style="width:100%;height:130px;object-fit:cover;border-radius:10px;background:#000">':"")
+      +'<label>Item name</label><input data-f="0"><label>Description</label><input data-f="1">'
+      +'<label>Price (for sizes write like: Rs 450 / 800 / 1,100)</label><input data-f="2">'
+      +'<label>Variations — Small / Medium / Large prices (optional, fills Price)</label>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px"><input data-var="0" placeholder="Small Rs"><input data-var="1" placeholder="Medium Rs"><input data-var="2" placeholder="Large Rs"></div>'
+      +'<label>Picture</label><input type="file" accept="image/*" data-pic="1">';
+    row.querySelectorAll("input[data-f]").forEach(inp=>{inp.value=it[Number(inp.dataset.f)]||"";inp.oninput=()=>{MENU[edCatName].items[idx][Number(inp.dataset.f)]=inp.value}});
+    const prices=(String(it[2]||"").replace(/,/g,"").match(/\d+/g)||[]);
+    row.querySelectorAll("input[data-var]").forEach(inp=>{
+      inp.value=prices[Number(inp.dataset.var)]||"";
+      inp.oninput=()=>{
+        const vals=[...row.querySelectorAll("input[data-var]")].map(x=>x.value.replace(/\D/g,"")).filter(Boolean);
+        if(vals.length){const txt="Rs "+vals.map(v=>Number(v).toLocaleString("en-PK")).join(" / ");
+          MENU[edCatName].items[idx][2]=txt;row.querySelector('input[data-f="2"]').value=txt}
+      };
+    });
+    const pic=row.querySelector("input[data-pic]");
+    pic.onchange=()=>{
+      const f=pic.files[0];if(!f)return;
+      const img=new Image();const url=URL.createObjectURL(f);
+      img.onload=()=>{
+        const c=document.createElement("canvas");const scale=Math.min(1,640/img.width);
+        c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        MENU[edCatName].items[idx][3]=c.toDataURL("image/webp",0.62);
+        URL.revokeObjectURL(url);renderEditor();
+        $("edMsg").textContent="Picture updated. Tap Save Menu to apply on the website.";
+      };img.src=url;
+    };
     const del=document.createElement("button");del.type="button";del.className="btn btn-ghost";del.textContent="Delete item";del.style.marginTop="8px";
     del.onclick=()=>{MENU[edCatName].items.splice(idx,1);renderEditor()};
     row.appendChild(del);box.appendChild(row);
@@ -1561,6 +1598,7 @@ document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-admin-sec]").forEach(s=>s.style.display=s.dataset.adminSec===b.dataset.adminTab?"block":"none");
   if(b.dataset.adminTab==="menu")renderEditor();
   if(b.dataset.adminTab==="settings")fillConfigForm();
+  if(b.dataset.adminTab==="deals")renderDealsEditor();
 });
 
 if($("edNewCat")){
@@ -1577,6 +1615,27 @@ if($("edNewCat")){
     if(!confirm("Delete category "+edCatName+" and all its items?"))return;
     delete MENU[edCatName];edCatName=Object.keys(MENU)[0];renderEditor();
     $("edMsg").textContent="Category deleted. Tap Save Menu to apply on the website.";
+  };
+}
+
+function renderDealsEditor(){
+  const box=$("dealsEditor");if(!box)return;box.innerHTML="";
+  DEALS.forEach((d,idx)=>{
+    const row=document.createElement("div");row.style.cssText="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0";
+    row.innerHTML='<label>Deal category</label><input data-f="0"><label>Deal name</label><input data-f="1"><label>Items included</label><input data-f="2"><label>Price</label><input data-f="3">';
+    row.querySelectorAll("input").forEach(inp=>{inp.value=d[Number(inp.dataset.f)]||"";inp.oninput=()=>{DEALS[idx][Number(inp.dataset.f)]=inp.value}});
+    const del=document.createElement("button");del.type="button";del.className="btn btn-ghost";del.textContent="Delete deal";del.style.marginTop="8px";
+    del.onclick=()=>{DEALS.splice(idx,1);renderDealsEditor()};
+    row.appendChild(del);box.appendChild(row);
+  });
+}
+if($("dealAdd")){
+  $("dealAdd").onclick=()=>{DEALS.push(["Fast Food","New Deal","","Rs 0"]);renderDealsEditor()};
+  $("dealSave").onclick=async()=>{
+    $("dealMsg").textContent="Saving deals…";
+    const r=await fetch("/api/menu",{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":sessionStorage.getItem("wc_admin_pass")||""},body:JSON.stringify({menu:MENU,deals:DEALS})});
+    $("dealMsg").textContent=r.ok?"Deals saved. Customer website updated.":"Could not save deals. Please login again.";
+    if(r.ok)showDeals("Fast Food");
   };
 }
 </script>
