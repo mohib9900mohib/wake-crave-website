@@ -1271,13 +1271,19 @@ $("websiteOrder").onclick=async()=>{
   saveCart([]);recordTracked(order);$("successBox").innerHTML="";showTrack(order);
   $("formMsg").textContent="";
 };
-async function renderAdmin(){
-  $("adminOrders").innerHTML='<p style="color:var(--muted);margin-top:14px">Loading orders…</p>';
+let adminHash="";
+async function renderAdmin(silent){
+  if(silent&&document.activeElement&&$("adminModal").contains(document.activeElement)&&["SELECT","INPUT","TEXTAREA"].includes(document.activeElement.tagName))return;
+  if(!silent)$("adminOrders").innerHTML='<p style="color:var(--muted);margin-top:14px">Loading orders…</p>';
   try{
     const r=await fetch("/api/orders?t="+Date.now(),{cache:"no-store",headers:{"x-admin-password":sessionStorage.getItem("wc_admin_pass")||""}});
     const data=await r.json();
     if(!r.ok)throw new Error(data.error||"Could not load orders");
     const orders=data.orders||[];
+    const hash=JSON.stringify(orders.map(o=>[o.id,o.status,o.cancelReason||""]));
+    if(silent&&hash===adminHash)return;
+    adminHash=hash;
+    const sheet=$("adminModal").querySelector(".sheet");const st=sheet?sheet.scrollTop:0;
     $("adminOrders").innerHTML=orders.length?orders.map(o=>'<div class="admin-order"><b>'+o.id+' · '+money(o.total)+'</b><p>'+o.item+'\n'+o.name+' · '+o.phone+'\n'+o.address+(o.location?'\n'+o.location:'')+(o.note?'\nNote: '+o.note:'')+(o.cancelReason?'\nCancel reason: '+o.cancelReason:'')+'\n'+new Date(o.time).toLocaleString()+'</p><select data-order-id="'+o.id+'">'+["New","Preparing","On the way","Delivered","Cancelled"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div>').join(""):'<p style="color:var(--muted);margin-top:14px">No website orders yet.</p>';
     document.querySelectorAll("[data-order-id]").forEach(sel=>sel.onchange=async()=>{
       let reason="";
@@ -1286,10 +1292,11 @@ async function renderAdmin(){
         if(!reason.trim()){alert("Please type a reason to cancel this order.");renderAdmin();return}
       }
       await fetch("/api/orders",{method:"PATCH",headers:{"Content-Type":"application/json","x-admin-password":sessionStorage.getItem("wc_admin_pass")||""},body:JSON.stringify({id:sel.dataset.orderId,status:sel.value,reason:reason})});
-      renderAdmin();
+      adminHash="";renderAdmin(true);
     });
+    if(sheet)sheet.scrollTop=st;
   }catch(err){
-    $("adminOrders").innerHTML='<p style="color:#ffb3a7;margin-top:14px">Could not load orders. Check login and refresh.</p>';
+    if(!silent)$("adminOrders").innerHTML='<p style="color:#ffb3a7;margin-top:14px">Could not load orders. Check login and refresh.</p>';
   }
 }
 
@@ -1480,7 +1487,7 @@ let adminTimer=null;
 function startAdminAuto(){
   clearInterval(adminTimer);
   adminTimer=setInterval(()=>{
-    if($("adminModal").classList.contains("open")&&sessionStorage.getItem("wc_admin")==="1")renderAdmin();
+    if($("adminModal").classList.contains("open")&&sessionStorage.getItem("wc_admin")==="1")renderAdmin(true);
   },5000);
 }
 async function fillConfigForm(){
