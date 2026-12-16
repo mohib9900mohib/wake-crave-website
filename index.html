@@ -480,6 +480,7 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
 #addToCartBtn,#whatsOrder,#cartWhatsBtn{padding:11px 10px;font-size:.86rem}
 #afterAddRow .btn{padding:8px 8px;font-size:.78rem}
 #cartAddMore{padding:9px 10px;font-size:.82rem}
+@keyframes wcBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.06)}}
 </style>
 </head>
 <body>
@@ -1289,7 +1290,7 @@ $("useLocation").onclick=()=>{
 let trackTimer=null,trackPoll=null;
 function showTrack(order){
   $("orderModal").classList.remove("open");
-  $("trackModal").classList.add("open");
+  $("trackModal").classList.add("open");$("trackCountdown").style.display="";
   $("trackTitle").textContent="Order placed: "+order.id;
   $("trackItem").textContent=order.item+" · "+money(order.total);
   localStorage.setItem("wc_last_order",JSON.stringify(order));
@@ -1301,7 +1302,9 @@ function showTrack(order){
     document.querySelectorAll(".track-step").forEach((el,i)=>el.classList.toggle("on",status!=="Cancelled"&&i<=idx));
     $("trackStatus").textContent=status==="Cancelled"?"Order cancelled":status==="Delivered"?"Delivered. Enjoy your meal!":"Status: "+status;
     $("trackReason").textContent=(status==="Cancelled"&&reason)?"Reason: "+reason:"";
-    if(status==="Cancelled"||status==="Delivered"){clearInterval(trackTimer);if(status==="Delivered"&&window.wcShowReview)setTimeout(window.wcShowReview,1200)}
+    if(status==="Cancelled"||status==="Delivered"){clearInterval(trackTimer);clearInterval(trackPoll);
+      $("trackCountdown").style.display="none";
+      if(status==="Delivered"&&window.wcShowReview)setTimeout(()=>window.wcShowReview(order.id),600)}
     if(status==="Cancelled"&&!cancelShown){
       cancelShown=true;
       $("cancelPopText").textContent=reason?("Reason: "+reason):"Sorry, the restaurant cancelled this order.";
@@ -1707,9 +1710,15 @@ if($("dealAdd")){
   function paint(){row.querySelectorAll("button").forEach(b=>b.classList.toggle("on",Number(b.dataset.s)<=stars))}
   row.querySelectorAll("button").forEach(b=>b.onclick=()=>{stars=Number(b.dataset.s);paint()});
   paint();
-  window.wcShowReview=function(){if(sessionStorage.getItem("wc_review_shown"))return;sessionStorage.setItem("wc_review_shown","1");pop.style.display="flex"};
-  $("reviewClose").onclick=()=>pop.style.display="none";
-  $("reviewGo").onclick=()=>{window.open("https://www.google.com/maps/search/?api=1&query=Wake+%26+Crave+Karachi","_blank");pop.style.display="none"};
+  window.wcShowReview=function(orderId){const k="wc_review_"+(orderId||"x");if(localStorage.getItem(k))return;localStorage.setItem(k,"1");pop.style.display="flex";const tm=$("trackModal");if(tm)tm.classList.remove("open")};
+  $("reviewClose").onclick=()=>{pop.style.display="none"};
+  $("reviewGo").onclick=()=>{
+    window.open("https://www.google.com/maps/search/?api=1&query=Wake+%26+Crave+Karachi","_blank");
+    pop.querySelector("h3").textContent="Thank you for your review! ❤️";
+    pop.querySelector("p").textContent="Your review helps Wake & Crave grow. See you again soon!";
+    $("reviewGo").textContent="✓ Review done — Thank you";
+    setTimeout(()=>{pop.style.display="none";const r=document.getElementById("reviews");if(r)r.scrollIntoView({behavior:"smooth"})},2600);
+  };
 })();
 // new order sound in admin
 window.wcKnownOrders=null;
@@ -1730,8 +1739,8 @@ if($("cartAddMore"))$("cartAddMore").onclick=()=>{$("cartModal").classList.remov
 
 <div id="reviewPop" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:18px">
   <div style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;max-width:420px;width:100%;padding:28px;text-align:center;box-shadow:var(--shadow)">
-    <div style="font-size:2rem">🎉</div><h3 style="margin:8px 0">Order delivered!</h3>
-    <p style="color:var(--muted)">How was your food? Tap the stars — it opens our Google reviews so your rating counts for real.</p>
+    <div style="font-size:3.4rem;animation:wcBounce 1s ease infinite alternate">🍔🎉</div><h3 style="margin:8px 0;font-size:1.9rem">Enjoy your meal!</h3>
+    <p style="color:var(--muted)">Your order is delivered. How was your food? Tap the stars — it opens Wake &amp; Crave official Google reviews, so your rating counts for real.</p>
     <div class="star-row" id="starRow"><button data-s="1">★</button><button data-s="2">★</button><button data-s="3">★</button><button data-s="4">★</button><button data-s="5">★</button></div>
     <button class="btn btn-fire" id="reviewGo" type="button" style="width:100%;justify-content:center">Submit review on Google</button>
     <button class="btn btn-ghost" id="reviewClose" type="button" style="width:100%;justify-content:center;margin-top:8px">Maybe later</button>
