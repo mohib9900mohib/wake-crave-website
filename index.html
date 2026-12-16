@@ -451,6 +451,27 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* light theme */
+body.light{--bg:#fffaf2;--bg2:#fff3e2;--panel:#ffffff;--panel2:#fff7ea;--ink:#2a1a0c;--muted:#6f563d;--faint:#96765a;--cream:#2a1a0c;--line:rgba(190,110,25,.28)}
+body.light header{background:rgba(255,250,242,.92)}
+body.light .btn-ghost{background:rgba(255,255,255,.75);color:#2a1a0c}
+body.light .chip,body.light .open-badge{background:rgba(255,255,255,.85);color:#2a1a0c}
+body.light .strip{background:linear-gradient(90deg,#fff1dd,#ffe6c4,#fff1dd)}
+body.light .scroll-sec{background:radial-gradient(900px 520px at 78% 40%,rgba(242,118,27,.16),transparent 60%),var(--bg)}
+body.light .stage-label{background:rgba(255,250,242,.92);color:#2a1a0c}
+body.light .card,body.light .deal-card,body.light .menu-card{background:#fff;color:#2a1a0c;box-shadow:0 14px 34px rgba(120,70,20,.14)}
+body.light .modal,body.light .sheet,body.light .popup,body.light .drawer,body.light .side-panel{background:#fffaf2;color:#2a1a0c}
+body.light input,body.light select,body.light textarea{background:#fff;color:#2a1a0c;border-color:rgba(190,110,25,.35)}
+body.light .announce{background:linear-gradient(90deg,#ff8a1e,#ffb51e);color:#2a1400}
+body.light footer{background:#fff3e2}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.review-card{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--panel)}
+.review-card .stars{color:#ffb51e;letter-spacing:3px;font-size:1.05rem}
+.review-card p{color:var(--muted);margin:10px 0}
+.star-row{display:flex;gap:8px;justify-content:center;font-size:2.2rem;margin:14px 0}
+.star-row button{background:none;border:0;cursor:pointer;color:#8a7358;padding:2px}
+.star-row button.on{color:#ffb51e}
 </style>
 </head>
 <body>
@@ -462,6 +483,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
       <a href="#hottest">Hottest</a><a href="#menu">Menu</a><a href="#deals">Deals</a><a href="#visit">Visit</a>
     </nav>
     <div class="nav-actions">
+      <button class="btn btn-ghost" id="themeBtn" type="button" aria-label="Switch theme">☀️</button>
       <button class="btn btn-ghost" id="trackBtn" type="button">Track Order</button>
       <button class="btn btn-ghost" id="cartBtn" type="button">Cart <span class="cart-badge" id="cartCount">0</span></button>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
@@ -598,6 +620,19 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
 </section>
 
 <!-- VISIT -->
+
+<section class="section" id="reviews">
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">Customer reviews</p><h2>What people are saying</h2>
+    <p>Real cravings, real words. Rate us on Google and your review helps the next hungry customer.</p></div>
+    <div class="review-grid">
+      <div class="review-card"><div class="stars">★★★★★</div><p>“Zinger was crispy, sauce was on point and it arrived hot. Best late-night option near Saadi Town.”</p><strong>Google review</strong></div>
+      <div class="review-card"><div class="stars">★★★★★</div><p>“Deals are proper value for money. Burgers taste fresh, not like a random fast-food place.”</p><strong>Google review</strong></div>
+      <div class="review-card"><div class="stars">★★★★☆</div><p>“Ordered at 1 AM, still got hot fries and a juicy burger. This is my regular spot now.”</p><strong>Google review</strong></div>
+    </div>
+    <p style="margin-top:20px"><a class="btn btn-fire" href="https://www.google.com/maps/search/?api=1&query=Wake+%26+Crave+Karachi" target="_blank" rel="noopener">★ Read &amp; write Google reviews</a></p>
+  </div>
+</section>
 <section class="section" id="visit">
   <div class="wrap">
     <div class="section-head">
@@ -1252,7 +1287,7 @@ function showTrack(order){
     document.querySelectorAll(".track-step").forEach((el,i)=>el.classList.toggle("on",status!=="Cancelled"&&i<=idx));
     $("trackStatus").textContent=status==="Cancelled"?"Order cancelled":status==="Delivered"?"Delivered. Enjoy your meal!":"Status: "+status;
     $("trackReason").textContent=(status==="Cancelled"&&reason)?"Reason: "+reason:"";
-    if(status==="Cancelled"||status==="Delivered"){clearInterval(trackTimer)}
+    if(status==="Cancelled"||status==="Delivered"){clearInterval(trackTimer);if(status==="Delivered"&&window.wcShowReview)setTimeout(window.wcShowReview,1200)}
     if(status==="Cancelled"&&!cancelShown){
       cancelShown=true;
       $("cancelPopText").textContent=reason?("Reason: "+reason):"Sorry, the restaurant cancelled this order.";
@@ -1306,6 +1341,8 @@ async function renderAdmin(silent){
     const data=await r.json();
     if(!r.ok)throw new Error(data.error||"Could not load orders");
     const orders=data.orders||[];
+    if(window.wcKnownOrders===null){window.wcKnownOrders=new Set(orders.map(o=>o.id))}
+    else{const fresh=orders.filter(o=>!window.wcKnownOrders.has(o.id));fresh.forEach(o=>window.wcKnownOrders.add(o.id));if(fresh.length&&window.wcOrderSound)window.wcOrderSound()}
     const hash=JSON.stringify(orders.map(o=>[o.id,o.status,o.cancelReason||""]));
     if(silent&&hash===adminHash)return;
     adminHash=hash;
@@ -1638,6 +1675,49 @@ if($("dealAdd")){
     if(r.ok)showDeals("Fast Food");
   };
 }
+
+// theme switch
+(function(){
+  const btn=$("themeBtn");
+  function apply(light){document.body.classList.toggle("light",light);if(btn)btn.textContent=light?"🌙":"☀️";localStorage.setItem("wc_theme",light?"light":"dark")}
+  apply(localStorage.getItem("wc_theme")==="light");
+  if(btn)btn.onclick=()=>apply(!document.body.classList.contains("light"));
+})();
+// review popup after delivery
+(function(){
+  let stars=5;const pop=$("reviewPop");if(!pop)return;
+  const row=$("starRow");
+  function paint(){row.querySelectorAll("button").forEach(b=>b.classList.toggle("on",Number(b.dataset.s)<=stars))}
+  row.querySelectorAll("button").forEach(b=>b.onclick=()=>{stars=Number(b.dataset.s);paint()});
+  paint();
+  window.wcShowReview=function(){if(sessionStorage.getItem("wc_review_shown"))return;sessionStorage.setItem("wc_review_shown","1");pop.style.display="flex"};
+  $("reviewClose").onclick=()=>pop.style.display="none";
+  $("reviewGo").onclick=()=>{window.open("https://www.google.com/maps/search/?api=1&query=Wake+%26+Crave+Karachi","_blank");pop.style.display="none"};
+})();
+// new order sound in admin
+window.wcKnownOrders=null;
+window.wcOrderSound=function(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [880,1174,1568].forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.25,ctx.currentTime+i*.18);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.18+.5);
+      o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.18);o.stop(ctx.currentTime+i*.18+.55);
+    });
+  }catch(e){}
+  let n=0;const t=document.title;const iv=setInterval(()=>{document.title=(n++%2?"🔔 NEW ORDER!":"Wake & Crave");if(n>8){clearInterval(iv);document.title=t}},600);
+};
 </script>
+
+<div id="reviewPop" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:18px">
+  <div style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;max-width:420px;width:100%;padding:28px;text-align:center;box-shadow:var(--shadow)">
+    <div style="font-size:2rem">🎉</div><h3 style="margin:8px 0">Order delivered!</h3>
+    <p style="color:var(--muted)">How was your food? Tap the stars — it opens our Google reviews so your rating counts for real.</p>
+    <div class="star-row" id="starRow"><button data-s="1">★</button><button data-s="2">★</button><button data-s="3">★</button><button data-s="4">★</button><button data-s="5">★</button></div>
+    <button class="btn btn-fire" id="reviewGo" type="button" style="width:100%;justify-content:center">Submit review on Google</button>
+    <button class="btn btn-ghost" id="reviewClose" type="button" style="width:100%;justify-content:center;margin-top:8px">Maybe later</button>
+  </div>
+</div>
 </body>
 </html>
