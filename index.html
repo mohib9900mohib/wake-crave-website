@@ -83,8 +83,8 @@ header{position:fixed;inset:0 0 auto 0;z-index:60;background:rgba(10,7,5,.86);ba
 .scroll-sec{position:relative;height:165vh;background:radial-gradient(900px 520px at 78% 40%,rgba(242,118,27,.14),transparent 60%),var(--bg)}
 .scroll-sticky{position:sticky;top:0;height:100svh;display:flex;align-items:center;overflow:hidden}
 .scroll-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:48px;align-items:center;width:min(1220px,92vw);margin-inline:auto}
-.scroll-copy h2{font-size:clamp(2rem,4.6vw,3.4rem);margin:12px 0 16px}
-.scroll-copy p{color:var(--muted);max-width:480px}
+.scroll-copy h2{font-size:clamp(2.6rem,5.4vw,4.4rem);line-height:1.02;margin:14px 0 20px}
+.scroll-copy p{color:var(--muted);max-width:520px;font-size:1.12rem;line-height:1.65}
 .supplied{margin-top:26px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);max-width:480px;background:#000}
 .supplied video{width:100%;aspect-ratio:16/9;object-fit:cover}
 .supplied figcaption{padding:12px 16px;font-size:.86rem;color:var(--muted);background:var(--panel)}
@@ -228,7 +228,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 110px;color:var(--faint);
   .mobile-video-card figcaption b{color:var(--cream)}
   .scroll-sticky{top:60px;height:calc(100svh - 60px);align-items:flex-start;padding-top:22px}
   .scroll-grid{gap:14px}
-  .scroll-copy h2{font-size:2.05rem;line-height:1.02;margin:8px 0 10px}
+  .scroll-copy h2{font-size:2.35rem;line-height:1.02;margin:8px 0 12px}
   .scroll-copy p{font-size:.95rem;line-height:1.5}
   .supplied{max-width:100%;margin-top:14px}
   .supplied video{aspect-ratio:16/7}
@@ -518,10 +518,10 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
 <div class="announce" id="announceBar"></div>
 <aside class="side-panel" id="sidePanel"><button id="sideClose" type="button" style="text-align:right;border:none;font-size:1.3rem">×</button><button class="admin-link" id="adminBtn" type="button">Admin Login</button></aside>
 <main id="top">
-<!-- HERO : generated ingredient video -->
+<!-- HERO : supplied Zinger video background -->
 <section class="hero">
-  <video autoplay muted loop playsinline preload="metadata" poster="assets/frames2/frame-001.webp" aria-label="Zinger burger opening layer by layer">
-    <source src="assets/generated-burger.mp4" type="video/mp4">
+  <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.webp" aria-label="Wake and Crave Zinger burger with steam and sauce drip">
+    <source src="assets/hero-burger.mp4" type="video/mp4">
   </video>
   <div class="wrap hero-inner">
     <span class="open-badge"><span class="dot"></span> Open daily 5 PM – 3 AM · Delivery 6 PM – 3 AM</span>
@@ -552,12 +552,6 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
         <p class="eyebrow">The Zingato, layer by layer</p>
         <h2>Scroll down.<br><span class="flame">It opens.</span><br>Scroll up. It closes.</h2>
         <p>Crispy fillet, melted cheese, fresh lettuce, tomato and sauce — every layer of our signature Zingato, controlled by your scroll. Stop anywhere; it holds.</p>
-        <figure class="supplied" id="suppliedVideo" role="link" tabindex="0" title="See Zingato in the menu" style="cursor:pointer">
-          <video autoplay muted loop playsinline preload="metadata" poster="assets/supplied-poster.webp" aria-label="Wake and Crave Zinger burger video">
-            <source src="assets/supplied-burger.mp4" type="video/mp4">
-          </video>
-          <figcaption><b>Zingato (Crispy Zinger)</b> — Reg Rs 500 · Double patty with cheese Rs 750 · Served with fries · <b>Tap to see in menu →</b></figcaption>
-        </figure>
         <p class="scroll-hint">Keep scrolling ↓</p>
       </div>
       <div class="stage">
@@ -603,20 +597,6 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
   </div>
 </section>
 
-<!-- MOBILE ONLY : supplied Zinger video, moved away from scroll burger -->
-<section class="mobile-video-sec" aria-label="Zingato video">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">The signature Zingato</p>
-      <h2>Steam. Crunch. <span class="flame">Sauce drip.</span></h2>
-      <p>The burger that built the craving — crispy fillet, melted cheese and fries on the side.</p>
-    </div>
-    <figure class="mobile-video-card">
-      <video id="mobileVideo" autoplay muted loop playsinline preload="none" aria-label="Wake and Crave Zinger burger video"></video>
-      <figcaption><b>Zingato (Crispy Zinger)</b> — Reg Rs 500 · Double patty with cheese Rs 750 · Served with fries</figcaption>
-    </figure>
-  </div>
-</section>
 
 <!-- DEALS -->
 <section class="section deals-sec" id="deals">
@@ -919,11 +899,9 @@ slidesEl.addEventListener("touchend",e=>{
 },{passive:true});
 go(0);
 
-/* mobile: supplied video lives in its own later section, not with the scroll burger */
-if(window.matchMedia("(max-width:600px)").matches){
-  const mv=document.getElementById("mobileVideo"),sv=document.querySelector(".supplied video source"),sp=document.querySelector(".supplied video");
-  if(mv&&sv){if(sp&&sp.poster)mv.poster=sp.poster;mv.src=sv.src;const pr=mv.play();if(pr)pr.catch(()=>{})}
-}
+/* hero video pauses off-screen */
+const heroVideo=document.getElementById("heroVideo");
+if(heroVideo&&"IntersectionObserver" in window){new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const pr=heroVideo.play();if(pr)pr.catch(()=>{})}else heroVideo.pause()})},{threshold:.15}).observe(heroVideo)}
 
 /* ---------- scroll burger frames ---------- */
 const TOTAL=54,frameImg=document.getElementById("frameImg"),bar=document.getElementById("progressBar"),
