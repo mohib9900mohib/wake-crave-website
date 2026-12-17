@@ -497,6 +497,31 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
 #afterAddRow .btn{padding:8px 8px;font-size:.78rem}
 #cartAddMore{padding:9px 10px;font-size:.82rem}
 @keyframes wcBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.06)}}
+
+/* compact checkout */
+.co-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qty-total-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.qty-total-row .total-line{margin-top:0;padding-top:0;border-top:0;text-align:right}
+@media(max-width:640px){
+  #orderModal .sheet,#cartModal .sheet{padding:13px 12px;max-height:94svh}
+  #orderModal .eyebrow,#cartModal .eyebrow{font-size:.5rem}
+  #orderModal h3,#cartModal h3{font-size:1.05rem;margin:2px 34px 2px 0}
+  #orderModal #ordDesc{font-size:.74rem;margin:0}
+  #orderModal .sheet label,#cartModal .sheet label{font-size:.68rem;margin:8px 0 3px}
+  #orderModal .sheet input,#orderModal .sheet textarea,#cartModal .sheet input,#cartModal .sheet textarea{padding:7px 9px;border-radius:9px;font-size:.82rem}
+  #orderModal .sheet textarea,#cartModal .sheet textarea{min-height:38px}
+  #orderModal .choice{padding:7px 4px;font-size:.74rem;border-radius:9px}
+  #orderModal .choice-grid{gap:6px}
+  #orderModal .qty-row button{width:30px;height:30px}
+  #orderModal .total-line{font-size:.82rem}
+  #orderModal .total-line b{font-size:.95rem}
+  #addToCartBtn,#orderNowBtn{padding:10px 8px!important;font-size:.84rem}
+  #websiteOrder,#cartOrderBtn{padding:12px 16px;font-size:.98rem}
+  #orderModal .order-actions,#cartModal .order-actions{gap:8px;margin-top:10px}
+  #whatsOrder,#cartWhatsBtn{padding:9px 8px;font-size:.8rem}
+  .co-grid{gap:8px}
+  .form-msg{margin-top:6px;min-height:16px;font-size:.8rem}
+}
 </style>
 </head>
 <body>
@@ -696,9 +721,11 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
     <label id="variantLabel">Choose size</label>
     <div class="choice-grid" id="variantGrid"></div>
   </div>
-  <label>Quantity</label>
-  <div class="qty-row"><button id="qtyMinus" type="button">−</button><b id="qtyVal">1</b><button id="qtyPlus" type="button">+</button></div>
-  <div class="total-line"><span id="ordBreakdown">Item</span><b id="ordTotal">Rs 0</b></div>
+  <div class="qty-total-row">
+    <div><label>Quantity</label>
+    <div class="qty-row"><button id="qtyMinus" type="button">−</button><b id="qtyVal">1</b><button id="qtyPlus" type="button">+</button></div></div>
+    <div class="total-line"><span id="ordBreakdown">Item</span><b id="ordTotal">Rs 0</b></div>
+  </div>
   <div style="display:flex;gap:10px;margin-top:14px">
     <button class="btn btn-ghost" id="addToCartBtn" type="button" style="flex:1;justify-content:center;padding:14px 10px">Add to Cart</button>
     <button class="btn btn-fire" id="orderNowBtn" type="button" style="flex:1;justify-content:center;padding:14px 10px">Order Now</button>
@@ -707,12 +734,16 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
     <button class="btn btn-ghost" id="addMoreBtn" type="button" style="flex:1;justify-content:center">＋ Add More Items</button>
     <button class="btn btn-fire" id="goCartBtn" type="button" style="flex:1;justify-content:center">Go to Cart →</button>
   </div>
-  <label>Your name</label><input id="custName" autocomplete="name" placeholder="Full name">
-  <label>Phone number</label><input id="custPhone" autocomplete="tel" inputmode="tel" placeholder="03XX-XXXXXXX">
-  <label>Delivery address</label><textarea id="custAddress" placeholder="House / flat, street, area, nearest landmark"></textarea>
-  <label>Location pin (optional)</label><input id="custLocation" placeholder="Google Maps link">
-  <button class="btn btn-ghost" id="useLocation" type="button" style="margin-top:10px">Use my current location</button>
-  <label>Note (optional)</label><input id="custNote" placeholder="Less spicy, extra sauce, etc.">
+  <div class="co-grid">
+    <div><label>Your name</label><input id="custName" autocomplete="name" placeholder="Full name"></div>
+    <div><label>Phone number</label><input id="custPhone" autocomplete="tel" inputmode="tel" placeholder="03XX-XXXXXXX"></div>
+  </div>
+  <label>Delivery address</label><textarea id="custAddress" rows="2" placeholder="House / flat, street, area, nearest landmark"></textarea>
+  <div class="co-grid">
+    <div><label>Location pin (optional)</label><input id="custLocation" placeholder="Google Maps link">
+    <button class="btn btn-ghost" id="useLocation" type="button" style="margin-top:6px;padding:6px 10px;font-size:.74rem">Use my current location</button></div>
+    <div><label>Note (optional)</label><input id="custNote" placeholder="Less spicy, extra sauce, etc."></div>
+  </div>
   <p class="form-msg" id="formMsg"></p>
   <div id="successBox"></div>
   <div class="order-actions">
