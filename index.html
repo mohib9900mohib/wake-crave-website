@@ -522,6 +522,12 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
   .co-grid{gap:8px}
   .form-msg{margin-top:6px;min-height:16px;font-size:.8rem}
 }
+
+.breakdown{border:1px solid var(--line,rgba(255,255,255,.14));border-radius:14px;padding:12px 14px;margin:14px 0 4px}
+.tot-row{display:flex;justify-content:space-between;padding:4px 0;color:var(--muted);font-size:.92rem}
+.tot-row.grand{border-top:1px solid var(--line,rgba(255,255,255,.14));margin-top:6px;padding-top:10px;color:var(--cream);font-weight:950;font-size:1.12rem}
+body.light .tot-row.grand{color:#241207}
+@media(max-width:640px){.breakdown{padding:9px 12px;margin:11px 0 2px}.tot-row{padding:3px 0;font-size:13.5px}.tot-row.grand{font-size:16px;padding-top:8px}}
 </style>
 </head>
 <body>
@@ -724,7 +730,6 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
   <div class="qty-total-row">
     <div><label>Quantity</label>
     <div class="qty-row"><button id="qtyMinus" type="button">−</button><b id="qtyVal">1</b><button id="qtyPlus" type="button">+</button></div></div>
-    <div class="total-line"><span id="ordBreakdown">Item</span><b id="ordTotal">Rs 0</b></div>
   </div>
   <div style="display:flex;gap:10px;margin-top:14px">
     <button class="btn btn-ghost" id="addToCartBtn" type="button" style="flex:1;justify-content:center;padding:14px 10px">Add to Cart</button>
@@ -746,6 +751,9 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
   </div>
   <p class="form-msg" id="formMsg"></p>
   <div id="successBox"></div>
+  <div class="breakdown"><div class="tot-row"><span>Subtotal</span><span id="ordSub">Rs 0</span></div>
+  <div class="tot-row"><span>Delivery charge</span><span id="ordDel">Rs 0</span></div>
+  <div class="tot-row grand"><span>Total</span><span id="ordTotal">Rs 0</span></div></div>
   <div class="order-actions">
     <button class="btn btn-fire" id="websiteOrder" type="button">Place Order</button>
     <a class="btn btn-wa" id="whatsOrder" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
@@ -797,11 +805,13 @@ body.light .hero .btn-ghost{background:rgba(20,12,6,.55);color:#fff6e8}
   <h3>Your Cart</h3>
   <p style="color:var(--muted);font-size:.85rem">Your cart is saved on this device for 2 hours.</p>
   <div id="cartItems"></div>
-  <div class="total-line"><span id="cartBreakdown">Subtotal</span><b id="cartTotal">Rs 0</b></div>
   <label>Your name</label><input id="cartName" autocomplete="name" placeholder="Full name">
   <label>Phone number</label><input id="cartPhone" autocomplete="tel" inputmode="tel" placeholder="03XX-XXXXXXX">
   <label>Delivery address</label><textarea id="cartAddress" placeholder="House / flat, street, area, nearest landmark"></textarea>
   <label>Note (optional)</label><input id="cartNote" placeholder="Less spicy, extra sauce, etc.">
+  <div class="breakdown"><div class="tot-row"><span>Subtotal</span><span id="cartSub">Rs 0</span></div>
+  <div class="tot-row"><span>Delivery charge</span><span id="cartDel">Rs 0</span></div>
+  <div class="tot-row grand"><span>Total</span><span id="cartTotal">Rs 0</span></div></div>
   <p class="form-msg" id="cartMsg"></p>
   <div class="order-actions">
     <button class="btn btn-ghost" id="cartAddMore" type="button" style="width:100%;justify-content:center;margin-bottom:8px">＋ Add More Items</button>
@@ -1269,7 +1279,7 @@ function orderSummary(){
 function refreshOrder(){
   $("qtyVal").textContent=curOrder.qty;
   const sub=curOrder.price*curOrder.qty,del=WC_CFG.deliveryCharge||0;
-  $("ordBreakdown").textContent=money(sub)+" + Delivery "+money(del)+" = Total";
+  $("ordSub").textContent=money(sub);$("ordDel").textContent=money(del);
   $("ordTotal").textContent=money(sub+del);
   $("whatsOrder").href=orderLink(orderSummary()+"\nDelivery charges: "+money(del)+"\nTotal: "+money(sub+del));
 }
@@ -1510,7 +1520,7 @@ function renderCart(){
     q.append(minus,val,plus,del);row.appendChild(q);box.appendChild(row);
   });
   const sub=items.reduce((s,i)=>s+i.price*i.qty,0),del=items.length?(WC_CFG.deliveryCharge||0):0;
-  $("cartBreakdown").textContent=money(sub)+" + Delivery "+money(del)+" = Total";
+  $("cartSub").textContent=money(sub);$("cartDel").textContent=money(del);
   $("cartTotal").textContent=money(sub+del);
   $("cartWhatsBtn").href=orderLink(cartSummary(items)+"\nDelivery charges: "+money(del)+"\nTotal: "+money(sub+del));
 }
