@@ -1278,7 +1278,7 @@ function choiceBtn(label,sub,active,fn){
   b.innerHTML=label+(sub?"<small>"+sub+"</small>":"");b.onclick=fn;return b;
 }
 function openOrderReset(){const r=$("afterAddRow");if(r)r.style.display="none";const b=$("addToCartBtn");if(b)b.textContent="Add to Cart"}
-function openOrder(name,priceText){openOrderReset();
+function openOrder(name,priceText){openOrderReset();const _n=(typeof cartQtyFor==="function")?cartQtyFor(name):0;if(_n>0)$("addToCartBtn").textContent="Add to Cart • "+_n;
   const signature=SIG_FLAVORS.some(f=>name.toLowerCase().includes(f.toLowerCase()))||name==="Calozone";
   const regular=name.toLowerCase().includes("regular pizza");
   const singlePizza=/pizza/i.test(name)&&!/deal|fries|joy|happiness/i.test(name);
